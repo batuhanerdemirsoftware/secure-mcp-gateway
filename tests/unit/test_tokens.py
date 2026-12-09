@@ -12,7 +12,7 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 
-from gateway.signing import CallSigner, load_or_create_key
+from gateway.signing import CallSigner, load_or_create_key, load_or_create_secret
 from mcp_servers.common import ISSUER, GatewayTokenVerifier, ReplayCache, args_digest, canonical_args
 from tests.fakes import gateway_signer, upstream_verifier
 
@@ -127,3 +127,11 @@ def test_jwks_document_shape() -> None:
     assert key["kty"] == "OKP"
     assert key["kid"] == signer.kid
     assert "d" not in key, "never publish the private part"
+
+
+def test_generated_session_secret_persists_with_private_mode(tmp_path: Path) -> None:
+    path = tmp_path / "keys" / "session-secret"
+    first = load_or_create_secret(path)
+    assert len(first) >= 32
+    assert path.stat().st_mode & 0o777 == 0o600
+    assert load_or_create_secret(path) == first

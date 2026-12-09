@@ -154,9 +154,12 @@ class FakeStore:
         row.update(status=status, seen_sha=sha, definition=definition)
         return Pin(server, tool, status, pinned, sha), changed
 
-    def pin(self, server: str, tool: str, by: str) -> None:
-        row = self.pins_[(server, tool)]
+    def pin(self, server: str, tool: str, by: str, reviewed_sha: str) -> bool:
+        row = self.pins_.get((server, tool))
+        if row is None or row["seen_sha"] != reviewed_sha:
+            return False
         row.update(status="pinned", pinned_sha=row["seen_sha"], pinned_by=by, pinned_at=self.now())
+        return True
 
     def pins(self) -> list[dict[str, Any]]:
         return [self.pins_[k] for k in sorted(self.pins_)]

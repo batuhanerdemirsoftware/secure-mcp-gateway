@@ -1,9 +1,10 @@
 """The gateway's state in PostgreSQL: tool pins, approvals and the hash-chained audit log.
 
-The `gateway_app` role may insert and read audit events but not change or delete them, and a
-trigger refuses UPDATE/DELETE even for the owner. Each event stores the SHA-256 of the previous
-event's hash plus its own canonical content, so any edit, deletion or reordering made outside the
-gateway (for example by a database superuser) breaks the chain at that row.
+The `gateway_app` role may insert and read audit events but not change or delete them, and
+triggers refuse UPDATE, DELETE and TRUNCATE even for the owner. Each event stores the SHA-256 of
+the previous event's hash plus its own canonical content, so an edit, a deletion or a reordering
+in the middle of the log breaks the chain at that row. Removing the newest rows leaves a shorter
+chain that still verifies: detecting that needs the head hash kept outside the database.
 """
 
 from __future__ import annotations
@@ -209,16 +210,18 @@ class Store:
                 )
             return Pin(server, tool, status, pinned, sha), changed
 
-    def pin(self, server: str, tool: str, by: str) -> None:
-        """A person accepts the tool definition currently advertised."""
+    def pin(self, server: str, tool: str, by: str, reviewed_sha: str) -> bool:
+        """A person accepts the definition they reviewed; False if it is not the one advertised now."""
         with self.engine.begin() as conn:
-            conn.execute(
+            row = conn.execute(
                 text(
                     "update gw.tool_pins set status = 'pinned', pinned_sha = seen_sha, pinned_by = :by, "
-                    "pinned_at = :now, updated_at = :now where server = :s and tool = :t"
+                    "pinned_at = :now, updated_at = :now where server = :s and tool = :t and seen_sha = :sha "
+                    "returning tool"
                 ),
-                {"by": by, "now": self.now(), "s": server, "t": tool},
-            )
+                {"by": by, "now": self.now(), "s": server, "t": tool, "sha": reviewed_sha},
+            ).first()
+        return row is not None
 
     def pins(self) -> list[dict[str, Any]]:
         """Every known tool with its pin state, for the dashboard."""

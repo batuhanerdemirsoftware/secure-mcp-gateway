@@ -41,6 +41,8 @@ BEGIN
 END $$;
 CREATE TRIGGER audit_append_only BEFORE UPDATE OR DELETE ON gw.audit
     FOR EACH ROW EXECUTE FUNCTION gw.audit_is_append_only();
+CREATE TRIGGER audit_no_truncate BEFORE TRUNCATE ON gw.audit
+    FOR EACH STATEMENT EXECUTE FUNCTION gw.audit_is_append_only();
 
 CREATE TABLE gw.tool_pins (
     server TEXT NOT NULL,

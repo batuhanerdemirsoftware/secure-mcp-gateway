@@ -16,6 +16,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
+import anyio
 import jsonschema
 from mcp.types import CallToolResult, TextContent
 
@@ -92,6 +93,7 @@ class Gateway:
         self.max_output_bytes = max_output_bytes
         self.approval_ttl = approval_ttl_seconds
         self.catalog_max_age = catalog_max_age_seconds
+        self._refresh_lock = anyio.Lock()
         self.clock = clock
         self.catalog = Catalog()
 
@@ -132,7 +134,9 @@ class Gateway:
 
     async def _fresh_catalog(self) -> Catalog:
         if self.clock() - self.catalog.refreshed_at > self.catalog_max_age:
-            await self.refresh()
+            async with self._refresh_lock:  # one discovery at a time; waiting calls reuse its result
+                if self.clock() - self.catalog.refreshed_at > self.catalog_max_age:
+                    await self.refresh()
         return self.catalog
 
     @staticmethod

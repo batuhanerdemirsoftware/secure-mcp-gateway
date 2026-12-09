@@ -55,7 +55,7 @@ async def stack(tmp_path: Path, idp: FakeIdP) -> Any:
     async with running(files_srv, server):
         await gateway.refresh()
         for p in store.pins():  # accept the discovered definitions, as an approver would
-            store.pin(p["server"], p["tool"], "test")
+            store.pin(p["server"], p["tool"], "test", p["seen_sha"])
         await gateway.refresh()
         yield app, store
 

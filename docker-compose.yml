@@ -18,7 +18,7 @@ x-otel: &otel
 services:
   db:
     image: postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
-    networks: [backend]
+    networks: [backend, idp-db]
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
       PLATFORM_OWNER_PASSWORD: ${PLATFORM_OWNER_PASSWORD:?}
@@ -50,7 +50,7 @@ services:
   keycloak:
     image: quay.io/keycloak/keycloak@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43 # 26.8.2
     command: ["start", "--import-realm"]
-    networks: [backend, idp, published, media]
+    networks: [idp-db, idp, published, media]
     ports: ["127.0.0.1:8780:8080"]
     environment:
       KC_DB: postgres
@@ -89,7 +89,8 @@ services:
 
   opa:
     image: openpolicyagent/opa@sha256:122d5f681998773f0d25825dcb27d42e33f3324c0944206f44b5e6c6be3d4ef9 # 1.23.0 static
-    command: ["run", "--server", "--addr=0.0.0.0:8181", "--log-level=error", "--ignore=*_test.rego", "/policies"]
+    # --authorization=basic: policies/system/authz.rego allows decisions and health only (no policy uploads)
+    command: ["run", "--server", "--addr=0.0.0.0:8181", "--authorization=basic", "--log-level=error", "--ignore=*_test.rego", "/policies"]
     networks: [policy]
     volumes: ["./policies:/policies:ro"]
     read_only: true
@@ -126,7 +127,7 @@ services:
       GATEWAY_PUBLIC_URL: http://localhost:8700
       GATEWAY_DATABASE_URL: postgresql+psycopg://gateway_app:${GATEWAY_DB_PASSWORD}@db:5432/platform
       GATEWAY_DASHBOARD_CLIENT_SECRET: ${DASHBOARD_CLIENT_SECRET:?}
-      GATEWAY_SESSION_SECRET: ${GATEWAY_SESSION_SECRET:?}
+      GATEWAY_SESSION_SECRET: ${GATEWAY_SESSION_SECRET:-} # empty or a placeholder: the gateway generates one
       GATEWAY_LOG_FORMAT: ${LOG_FORMAT:-json}
     volumes: ["gateway-keys:/keys"]
     healthcheck:
@@ -236,10 +237,11 @@ services:
     image: smg:dev
     build: {context: ., target: dev}
     profiles: [test]
-    networks: [idp, mcp]
+    networks: [idp, mcp, backend]
     command: ["python", "-m", "pytest", "-p", "no:cacheprovider", "-q", "security-tests"]
     environment:
       SEC_REPORT_DIR: /out
+      GATEWAY_DATABASE_URL: postgresql+psycopg://gateway_app:${GATEWAY_DB_PASSWORD}@db:5432/platform
       ALDER_COORDINATOR_SECRET: ${ALDER_COORDINATOR_SECRET:?}
       ALDER_SUPPORT_SECRET: ${ALDER_SUPPORT_SECRET:?}
       ALDER_RESEARCH_SECRET: ${ALDER_RESEARCH_SECRET:?}
@@ -271,6 +273,7 @@ services:
 networks:
   backend: {internal: true}
   idp: {internal: true}
+  idp-db: {internal: true} # Keycloak <-> its database only
   policy: {internal: true}
   mcp: {internal: true} # gateway <-> MCP servers
   agents: {internal: true} # agents <-> gateway

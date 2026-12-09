@@ -223,7 +223,7 @@ async def test_changed_definition_is_quarantined(env: Any) -> None:
     await gw.refresh()
     assert [e["outcome"] for e in store.events].count("quarantined") == 1, "alert once per change"
 
-    store.pin("files", "read_file", "ops.approver")
+    assert store.pin("files", "read_file", "ops.approver", store.pins_[("files", "read_file")]["seen_sha"])
     await gw.refresh()
     assert not (await gw.call(AGENT, "files.read_file", {"path": "a"})).is_error
 

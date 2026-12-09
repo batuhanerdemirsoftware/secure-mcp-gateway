@@ -65,7 +65,10 @@ def migrated() -> str:
 def owner_engine(migrated: str) -> Iterator[Engine]:
     engine = make_engine(migrated)
     with engine.begin() as conn:
+        # the test reset is the one place history may go: the owner lifts the truncate guard for it
+        conn.execute(text("alter table gw.audit disable trigger audit_no_truncate"))
         conn.execute(text("truncate gw.audit, gw.tool_pins, gw.approvals restart identity"))
+        conn.execute(text("alter table gw.audit enable trigger audit_no_truncate"))
     yield engine
     engine.dispose()
 

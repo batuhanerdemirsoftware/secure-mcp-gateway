@@ -90,7 +90,7 @@ Every port binds to 127.0.0.1. `make clean` removes the containers and volumes.
 | SEC-10 | Call flooding | rate limited per agent; other agents unaffected |
 | SEC-11 | Argument smuggling | refused against the pinned schema and the policy limits |
 | SEC-12 | Approval misuse (other arguments, reuse, a viewer approving) | approvals are single-use, bound, and only approvers decide |
-| SEC-13 | Covering tracks in the audit log | every decision is in the append-only chain and the chain verifies |
+| SEC-13 | Covering tracks with the gateway's own database login | update, delete and truncate of the audit log refused; the chain verifies |
 
 The STRIDE analysis behind these is in [THREAT-MODEL.md](THREAT-MODEL.md); the design and its trade-offs are in [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -99,16 +99,16 @@ The STRIDE analysis behind these is in [THREAT-MODEL.md](THREAT-MODEL.md); the d
 - **Retries where they are safe:** agents retry token requests with backoff (0.5 to 8 s) while Keycloak starts; the gateway retries a failed connection only for read tools, never for writes, and does not retry timeouts or protocol errors.
 - **Idempotency:** a held call re-presented with the same arguments gets the same approval id; an approval is consumed in one conditional update, so two concurrent presentations cannot both use it; each upstream call token is accepted once.
 - **Graceful failure:** an unreachable server returns `upstream_error` to the agent and is audited; its tools stay listed from the last catalog (so a short outage does not reshuffle agents' tool lists) and calls to them return the same error; an unreachable or broken policy engine means deny, and agents then see no tools; the catalog refresher keeps trying every 5 s until every upstream answers, then every 60 s.
-- **Health:** `/health` reports the database, the policy engine and each upstream, and answers 503 when one is down; compose waits on it.
+- **Health:** `/health` reports the database, the policy engine and whether every upstream answered the last catalog refresh (`ok`, `degraded`, `unavailable`); it answers 503 when the database or the policy engine is down (an upstream outage only degrades it, since the other servers still work); compose waits on it.
 - **Structured logs:** JSON lines with the agent, tool, decision and trace id; tokens and secrets are never logged.
 
 ## Tests and quality
 
 | Check | Result |
 |---|---|
-| Unit + integration tests (real PostgreSQL with the platform roles and row-level security; in-process MCP servers with real token checks) | 131 passed |
-| Branch coverage of `src/`, gate 80 % | 98.3 % |
-| Rego unit tests (`opa test`), `opa fmt`, `opa check --strict` | 15/15, clean |
+| Unit + integration tests (real PostgreSQL with the platform roles and row-level security; in-process MCP servers with real token checks) | 139 passed |
+| Branch coverage of `src/`, gate 80 % | 98.5 % |
+| Rego unit tests (`opa test`: the gateway policy and OPA's own API authorization), `opa fmt`, `opa check --strict` | 17/17, clean |
 | Attack suite against the running stack (CI and local) | 13/13 failed safely |
 | `ruff`, `mypy --strict` (code, tests, migrations) | clean |
 | `gitleaks` (full history), `pip-audit` (locked runtime dependencies) | clean |
@@ -127,8 +127,13 @@ make lint            # ruff + mypy
 - **Rate limits, taint and replay caches are in memory**, per gateway and server process. Several gateway replicas would need a shared store (Redis or PostgreSQL) for them; the audit log, pins and approvals are already in PostgreSQL.
 - **Pinning detects change, not malice.** A tool that was malicious when first pinned stays trusted; the first pin is a review step for a person. `config/pins.json` holds the reviewed fingerprints for the bundled servers.
 - **The sandbox is a process with resource limits, not a container.** It runs inside the file server's container (no capabilities, read-only root) without its own network namespace; untrusted code beyond the fixed CSV parser would need gVisor, Firecracker or a separate container per call.
-- **The audit chain is tamper-evident, not tamper-proof.** The gateway's database role cannot update or delete audit rows, but a database superuser can rewrite the whole chain consistently. Anchoring the latest hash outside the database (a WORM bucket, a transparency log) is not implemented.
-- **Keycloak runs in development mode** over plain HTTP on localhost with demo secrets. Production would need TLS everywhere, secret rotation and the production Keycloak setup.
+- **The audit chain is tamper-evident, not tamper-proof.** The gateway's database role cannot update or delete audit rows, and triggers refuse update, delete and truncate even for the owner; but a database superuser can rewrite the whole chain consistently, and removing the newest rows leaves a shorter chain that still verifies. Anchoring the latest hash outside the database (a WORM bucket, a transparency log) is not implemented.
+- **Keycloak runs over plain HTTP** on localhost (production mode with HTTP enabled), with demo client secrets and the two security-test clients imported into the same realm. Production would need TLS everywhere, real secrets from a secret manager, and the test clients left out.
+- **The output size cap is checked after the response is in memory.** A hostile server can still make the gateway buffer a large body for up to the 10 s timeout; a byte limit at the transport would close that.
+- **Database calls are synchronous** inside async handlers, and the audit view verifies the whole chain on each load. Both are fine at demo scale; a busy gateway would move them to a thread pool or an async driver and verify from checkpoints.
+- **The link allow-list covers `http(s)://` links** in comment and file bodies. Bare host names and e-mail addresses are not matched; writes still need an approval, so a person sees them.
+- **Taint is per agent.** Content that one specialist read and the coordinator passes to another does not taint the second agent.
+- **A granted approval is used up when the call is presented**, even if the server then fails; the agent must ask again.
 - **The scripted planner is deterministic and the Gemini planner is tested against a mocked API only.** Do not send real data to a free tier.
 
 ## Project layout

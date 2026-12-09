@@ -95,9 +95,11 @@ def csrf(client: TestClient) -> str:
     return page.split('name="csrf" value="')[1].split('"')[0]
 
 
-def test_missing_session_secret_is_refused(idp: FakeIdP) -> None:
+@pytest.mark.parametrize("secret", ["", "short", "change-me-session-secret-at-least-32-chars"])
+def test_missing_short_or_placeholder_session_secret_is_refused(idp: FakeIdP, secret: str) -> None:
+    """A published placeholder would let anyone forge an approver's session cookie."""
     with pytest.raises(RuntimeError, match="SESSION_SECRET"):
-        create_app(GatewaySettings(), None, None, None, None)  # type: ignore[arg-type]
+        create_app(GatewaySettings(session_secret=SecretStr(secret)), None, None, None, None)  # type: ignore[arg-type]
 
 
 def test_machine_endpoints(env: Any) -> None:
@@ -256,10 +258,18 @@ def test_repin_a_changed_tool(env: Any) -> None:
     assert "Tool definitions changed" in client.get("/").text
     tools_page = client.get("/tools").text
     assert "Accept &amp; pin" in tools_page
-    r = client.post("/tools/files/read_file/pin", data={"csrf": csrf(client)})
+    reviewed = store.pins_[("files", "read_file")]["seen_sha"]
+    assert f'name="reviewed" value="{reviewed}"' in tools_page
+    stale = client.post("/tools/files/read_file/pin", data={"csrf": csrf(client), "reviewed": "0" * 64})
+    assert stale.status_code == 409, "a definition the approver did not see is never pinned"
+    assert client.post("/tools/files/nope/pin", data={"csrf": csrf(client), "reviewed": reviewed}).status_code == 409
+    assert store.pins_[("files", "read_file")]["status"] == "changed"
+    r = client.post("/tools/files/read_file/pin", data={"csrf": csrf(client), "reviewed": reviewed})
     assert r.status_code == 303
     assert store.pins_[("files", "read_file")]["status"] == "pinned"
     assert store.events[-1]["outcome"] == "pinned"
+    assert store.events[-1]["agent"] == "gateway"
+    assert store.events[-1]["detail"]["by"] == "ops.approver"
 
 
 def test_logout(env: Any) -> None:

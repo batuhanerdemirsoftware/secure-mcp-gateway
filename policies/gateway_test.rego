@@ -83,6 +83,13 @@ test_paths_are_limited_per_role if {
 	"path hr/salaries.csv is outside the folders allowed for role research" in bad.reasons
 	root := gateway.decision with input as call(research, "files.list_files", {"folder": ""}, clean)
 	not root.allow
+	left_out := gateway.decision with input as call(research, "files.list_files", {}, clean)
+	not left_out.allow
+	"path  is outside the folders allowed for role research" in left_out.reasons
+	sub := gateway.decision with input as call(research, "files.list_files", {"folder": "reports"}, clean)
+	not sub.allow
+	inside := gateway.decision with input as call(research, "files.list_files", {"folder": "reports/"}, clean)
+	inside.allow
 }
 
 test_links_must_be_allow_listed if {

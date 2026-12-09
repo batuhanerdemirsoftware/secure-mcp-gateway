@@ -1,11 +1,13 @@
 """File-store MCP server: each tenant gets one directory; parsing runs in a locked-down subprocess.
 
-Path handling refuses anything that leaves the tenant's root: absolute paths, `..`, symlinks
-(checked component by component, so a link swapped in later is caught too), hidden files and
-unknown extensions. CSV parsing runs in a child process with no inherited environment, CPU,
-memory, file-size and open-file limits, and no access to the file system: the parent reads the
-confined file and pipes its bytes in. The container itself is read-only except the data volume
-and has no route outside the internal network.
+Path handling keeps every path inside the tenant's root: a leading `/` is dropped (paths are
+tenant-relative), and `..`, hidden names, unknown extensions and symlinks are refused (each
+component is checked with lstat when the call arrives; a link swapped in between that check and
+the read is not caught). CSV parsing runs a fixed parser in a child interpreter with no inherited
+environment and its own CPU, memory, file-size and open-file limits; the parent reads the confined
+file and pipes its bytes in. The child runs as the same user, so this isolates a parser bug, not
+arbitrary code. The container is read-only except the data volume and has no route outside the
+internal networks.
 """
 
 from __future__ import annotations
@@ -34,6 +36,10 @@ SANDBOX_TIMEOUT_SECONDS = 5
 
 # The child process: reads CSV from stdin, prints a JSON summary. No imports beyond the stdlib.
 _SUMMARY_CODE = r"""
+import resource
+for limit, value in ((resource.RLIMIT_CPU, 2), (resource.RLIMIT_AS, 256 * 1024 * 1024),
+                     (resource.RLIMIT_FSIZE, 0), (resource.RLIMIT_NOFILE, 16)):
+    resource.setrlimit(limit, (value, value))
 import csv, io, json, sys
 rows = list(csv.reader(io.StringIO(sys.stdin.read())))
 head, body = (rows[0], rows[1:]) if rows else ([], [])
@@ -89,17 +95,12 @@ def _tenant_root(base: Path) -> Path:
     return root
 
 
-def _limits() -> None:  # pragma: no cover - runs in the child process
-    import resource
-
-    resource.setrlimit(resource.RLIMIT_CPU, (2, 2))
-    resource.setrlimit(resource.RLIMIT_AS, (256 * 1024 * 1024, 256 * 1024 * 1024))
-    resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
-    resource.setrlimit(resource.RLIMIT_NOFILE, (16, 16))
-
-
 def run_sandboxed(code: str, stdin: bytes, timeout: float = SANDBOX_TIMEOUT_SECONDS) -> dict[str, Any]:
-    """Run fixed `code` in an isolated interpreter (-I: no site, no env, no cwd on sys.path)."""
+    """Run fixed `code` in an isolated interpreter (-I: no site, no env, no cwd on sys.path).
+
+    The code sets its own resource limits first (CPU, memory, no file writes, few descriptors);
+    `preexec_fn` is avoided because it is unsafe in a threaded server.
+    """
     try:
         done = subprocess.run(  # noqa: S603 - fixed argv, no shell
             [sys.executable, "-I", "-S", "-c", code],
@@ -108,7 +109,6 @@ def run_sandboxed(code: str, stdin: bytes, timeout: float = SANDBOX_TIMEOUT_SECO
             timeout=timeout,
             env={},
             cwd="/",
-            preexec_fn=_limits,
             check=False,
         )
     except subprocess.TimeoutExpired as exc:

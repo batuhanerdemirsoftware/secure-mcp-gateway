@@ -18,6 +18,7 @@ from mcp.server.auth.provider import AccessToken
 from gateway.logging import get_logger
 
 log = get_logger("gateway.identity")
+JWKS_REFETCH_SECONDS = 10.0
 
 
 @dataclass(frozen=True)
@@ -48,11 +49,21 @@ class AgentTokenVerifier:
         self.audience = audience
         self.max_age = max_age_seconds
         self.jwks = jwks or jwt.PyJWKClient(jwks_url, cache_keys=True, lifespan=300, timeout=5)
+        self._known_kids: set[str | None] = set()
+        self._unknown_kid_at = -JWKS_REFETCH_SECONDS
 
     def agent(self, token: str) -> Agent | None:
         """The agent behind `token`, or None (and a log line saying why)."""
         try:
+            if jwt.get_unverified_header(token).get("kid") not in self._known_kids:
+                # an unknown key id makes the JWKS client refetch: allow that at most every few seconds
+                now = time.monotonic()
+                if now - self._unknown_kid_at < JWKS_REFETCH_SECONDS:
+                    log.warning("agent_token.rejected", reason="unknown signing key (refetch throttled)")
+                    return None
+                self._unknown_kid_at = now
             key = self.jwks.get_signing_key_from_jwt(token)
+            self._known_kids.add(key.key_id)
             claims: dict[str, Any] = jwt.decode(
                 token,
                 key=key.key,

@@ -27,6 +27,7 @@
     <td>{% if p.status != "pinned" and op.can_approve %}
       <form method="post" action="/tools/{{ p.server }}/{{ p.tool }}/pin">
         <input type="hidden" name="csrf" value="{{ csrf }}">
+        <input type="hidden" name="reviewed" value="{{ p.seen_sha }}">
         <button class="btn btn-small">Accept &amp; pin</button>
       </form>{% endif %}</td>
   </tr>

@@ -9,7 +9,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - Gateway with one MCP endpoint (Streamable HTTP) for agents in front of several MCP servers; tools exposed as `<server>.<tool>`, filtered to what each agent could ever use.
 - Agent identity through Keycloak (one client per agent, client-credentials grant); token checks for signature, issuer, audience, age and tenant.
 - Per-call EdDSA tokens for the servers, bound to server, tool and argument digest, valid 60 s, accepted once; JWKS endpoint.
-- OPA / Rego policy with scopes, roles, path prefixes, limits, link allow-list, approval rules and least visibility; 15 Rego tests.
+- OPA / Rego policy with scopes, roles, path prefixes, limits, link allow-list, approval rules and least visibility; OPA's own API limited to decision queries; 17 Rego tests.
 - Human approval: held calls, an approval queue in the dashboard, approvals bound to agent, tenant, tool and argument hash, single use, 15 min expiry.
 - Tool pinning: fingerprints of descriptions, schemas and annotations; quarantine on change; review and re-pin in the dashboard; `gateway pins export`.
 - Output guards: untrusted-data labelling, injection signals, taint, size cap, per-agent rate limit.
@@ -26,3 +26,16 @@ All notable changes to this project are documented here. The format follows [Kee
 - A tool that named itself in its own error text was flagged as "tool steering"; a tool's own name is now excluded from that signal.
 - An agent waiting for an approval wrote an "approval required" audit entry on every poll; re-presenting a still-pending, correctly bound approval is now logged but not audited again.
 - On narrow screens the dashboard tables pushed the page wider than the viewport; decisions and pins now collapse into cards.
+
+### Security (fixed after the independent review)
+
+- The dashboard no longer signs sessions with a short or placeholder secret (the one in `.env.example` would have let anyone forge an approver's cookie); it generates one into the keys volume instead.
+- Tool output can no longer close its `<untrusted-data>` wrapper: wrapper tags inside the data are escaped and flagged as "wrapper escape".
+- `files.list_files` without a `folder` argument is checked as the tenant root, so it no longer skips the role's path prefixes.
+- Re-pinning names the fingerprint the approver reviewed; a definition swapped again in between, or an unknown tool, is refused with 409. Pin events are audited as the gateway, with the approver in the detail.
+- OPA runs with API authorization: decision queries and health only.
+- Keycloak has its own database network (the MCP servers can no longer reach it); agents and their traces have their own networks.
+- The audit log also refuses TRUNCATE, even for the owner.
+- An unknown key id in an agent token triggers at most one JWKS lookup per 10 s; one catalog refresh runs at a time.
+- The CSV parser sets its own resource limits instead of using `preexec_fn`, which is unsafe in a threaded server.
+- SEC-12 now presents the approval from an agent with the same scopes but another identity and tenant; SEC-13 now tries to update, delete and truncate the audit log with the gateway's own database login; a database test races eight consumers for one approval.

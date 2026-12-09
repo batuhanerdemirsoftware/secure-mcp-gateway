@@ -83,6 +83,18 @@ jobs:
           curl -fsS localhost:8700/.well-known/jwks.json | jq -e '.keys[0].kty == "OKP" and (.keys[0] | has("d") | not)'
           # Keycloak reports ready a moment before the imported realm answers
           curl -fsS --retry 30 --retry-delay 2 --retry-all-errors localhost:8780/realms/agents/.well-known/openid-configuration | jq -e '.issuer == "http://localhost:8780/realms/agents"'
+      - name: OPA answers decisions only (no policy or data uploads)
+        run: |
+          docker compose exec -T gateway python -c "
+          import urllib.request as u, urllib.error as e
+          for method, path in (('PUT', '/v1/policies/x'), ('PUT', '/v1/data/gateway/roles'), ('GET', '/v1/data')):
+              try:
+                  u.urlopen(u.Request('http://opa:8181' + path, data=b'{}' if method == 'PUT' else None, method=method))
+              except e.HTTPError as x:
+                  assert x.code == 401, (path, x.code)
+              else:
+                  raise SystemExit(f'OPA accepted {method} {path}')
+          print('opa api locked')"
       - name: The MCP endpoint refuses calls without an agent token
         run: |
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8700/mcp -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')

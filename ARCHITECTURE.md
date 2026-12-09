@@ -40,7 +40,7 @@ flowchart LR
   Agents & GW & Servers -. spans .-> OT
 ```
 
-Compose puts each concern on its own internal network (`agents`, `idp`, `policy`, `mcp`, `backend`, `telemetry`); only the gateway, Keycloak and Jaeger are on the `published` network, and their ports bind to 127.0.0.1. The agents reach Keycloak and the gateway, never the MCP servers or the database; the MCP servers cannot reach Keycloak or OPA. The agents alone have an egress network, for the optional Gemini planner. Even on a shared network a direct call would fail: the servers accept only the gateway's per-call tokens.
+Compose puts each concern on its own internal network (`agents`, `idp`, `idp-db`, `policy`, `mcp`, `backend`, `telemetry`, `agent-telemetry`). The agents reach Keycloak, the gateway and the trace collector, never the MCP servers or the database; the MCP servers cannot reach Keycloak or OPA; Keycloak reaches only its own database. The gateway, Keycloak and Jaeger also sit on the `published` network, an ordinary bridge that Docker needs to publish their 127.0.0.1 ports; it gives those three outbound access too. The agents have an egress network of their own for the optional Gemini planner. Even on a shared network a direct call to a server would fail: the servers accept only the gateway's per-call tokens. OPA's REST API accepts only the two decision queries and its health check (`policies/system/authz.rego`); policy and data uploads are refused.
 
 ## One tool call
 
@@ -90,13 +90,13 @@ The agent re-presents a held call with the approval id in the request's `_meta` 
 | **Label and scan output, but rely on privileges** | Pattern scans miss paraphrased injections. Least privilege, approvals and the taint rule hold even when the model obeys the injection, which the gullible demo planner always does. | The tripwire flags some harmless text; it only adds a label and the taint, it never blocks by itself. |
 | **Least visibility** | Agents only list tools they could ever be allowed to call; the coordinator sees none. Fewer tools means fewer chances for a confused model. | Visibility follows scopes and role, not the moment's context; a visible tool can still be denied. |
 | **Row-level security in PostgreSQL** for tenant data | Isolation holds even if a server's query forgets the tenant filter; the tenant comes from the gateway's signed token, not from the agent's arguments. | Each server sets `app.tenant` per transaction; the roles own no tables and cannot bypass RLS. |
-| **Hash-chained audit, append-only by grant and trigger** | An edited or deleted row breaks the chain at that point; the dashboard verifies the whole chain on each view. | Writers serialize on an advisory lock; verification reads every row (fine for a demo, would need checkpoints at scale). |
+| **Hash-chained audit, append-only by grant and trigger** | An edited, deleted or reordered row in the middle breaks the chain at that point; the dashboard verifies the whole chain on each view. Removing the newest rows is not detected without an external copy of the head hash. | Writers serialize on an advisory lock; verification reads every row (fine for a demo, would need checkpoints at scale). |
 | **In-memory rate limit, taint and replay caches** | Simple and fast for one process. | Not shared across replicas (see Limitations in the README). |
 | **The MCP SDK's own tracing plus W3C context in `_meta`** | Agent, gateway and server spans join one trace without custom propagation code. | Trace volume grows with every MCP message; the collector would sample in production. |
 
 ## Data
 
-- `gw.audit`: `seq`, time, agent, tenant, tool, outcome, reasons, argument hash, trace id, detail, `prev_hash`, `hash`. The gateway role may only insert and select; a trigger rejects update and delete.
+- `gw.audit`: `seq`, time, agent, tenant, tool, outcome, reasons, argument hash, trace id, detail, `prev_hash`, `hash`. The gateway role may only insert and select; triggers reject update, delete and truncate.
 - `gw.tool_pins`: server, tool, pinned and seen fingerprints, status (`pinned`, `new`, `changed`), the seen definition, who pinned it.
 - `gw.approvals`: id, agent, tenant, tool, arguments, argument hash, reasons, status, expiry, decided by and when, used at. The gateway role may only update the status columns.
 - `helpdesk.*` and `kb.articles`: fictional tickets, customers, comments and articles, with row-level security on `app.tenant`. The knowledge base is read-only for its server.
@@ -109,7 +109,7 @@ The agent re-presents a held call with the approval id in the request's `_meta` 
 | gateway | this repo (`gateway serve`) | MCP endpoint, dashboard, JWKS, health; signing key in the `gateway-keys` volume |
 | helpdesk, kb, files, partner | this repo | one Streamable HTTP MCP server each, non-root, read-only root, no capabilities |
 | agents | this repo (profile `demo`) | the LangGraph team; scripted planner by default |
-| keycloak | Keycloak 26 (dev mode) | realm imported from `keycloak/agents-realm.json` |
+| keycloak | Keycloak 26 (production mode, plain HTTP on localhost) | realm imported from `keycloak/agents-realm.json` |
 | opa | OPA 1.x | policies mounted read-only |
 | db | PostgreSQL 17 | roles from `docker/db/init-db.sh`, schema from `migrations/` |
 | otel-collector, jaeger | OpenTelemetry Collector, Jaeger v2 | traces only |

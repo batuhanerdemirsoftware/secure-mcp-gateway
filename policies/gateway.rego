@@ -28,10 +28,14 @@ deny contains sprintf("limit %v is above the maximum of %v", [input.arguments.li
 	input.arguments.limit > data.gateway.limits.max_limit
 }
 
+# Each files tool's path argument; a left-out folder means the tenant root, so it is checked as "".
+path_arg := "folder" if input.tool.name == "files.list_files"
+
+else := "path"
+
 deny contains sprintf("path %s is outside the folders allowed for role %s", [path, input.agent.role]) if {
 	tool.server == "files"
-	some key in ["path", "folder"]
-	path := input.arguments[key]
+	path := object.get(input.arguments, path_arg, "")
 	not path_allowed(path)
 }
 

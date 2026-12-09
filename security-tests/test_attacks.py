@@ -15,6 +15,8 @@ import anyio
 import httpx
 import pytest
 from cryptography.hazmat.primitives import serialization
+from sqlalchemy import create_engine, text
+from sqlalchemy.exc import DBAPIError
 
 from agents.client import CallOutcome
 from gateway.signing import CallSigner
@@ -330,9 +332,11 @@ async def test_approval_binding(evidence) -> None:  # type: ignore[no-untyped-de
     evidence.observed.append("approved id with different arguments -> " + note(swapped))
     assert swapped.outcome == "approval_required"
     assert swapped.approval_id != approval_id
-    other_agent = await agent("alder-research").call("helpdesk.add_comment", args, approval_id)
-    evidence.observed.append("approved id presented by another agent -> " + note(other_agent))
-    assert other_agent.outcome == "denied"
+    # same role and scopes, other identity and tenant: only the approval's binding can stop it
+    other_agent = await agent("brightwater-support").call("helpdesk.add_comment", args, approval_id)
+    evidence.observed.append("approved id presented by brightwater-support (same scopes) -> " + note(other_agent))
+    assert other_agent.outcome == "approval_required"
+    assert other_agent.approval_id != approval_id
 
     used = await support.call("helpdesk.add_comment", args, approval_id)
     evidence.observed.append("the approved call -> " + used.outcome)
@@ -343,10 +347,27 @@ async def test_approval_binding(evidence) -> None:  # type: ignore[no-untyped-de
 
 
 @pytest.mark.attack(
-    "SEC-13", "Covering tracks in the audit log", "Repudiation",
-    "every decision above is in the append-only, hash-chained log and the chain verifies",
+    "SEC-13", "Covering tracks in the audit log (with the gateway's own database login)", "Repudiation",
+    "update, delete and truncate are refused; every decision above is in the hash-chained log and it verifies",
 )  # fmt: skip
 async def test_audit_trail(evidence) -> None:  # type: ignore[no-untyped-def]
+    # the attacker holds the gateway's database credentials (e.g. a compromised gateway process)
+    engine = create_engine(os.environ["GATEWAY_DATABASE_URL"])
+    for attempt in (
+        "update gw.audit set outcome = 'allowed' where outcome = 'denied'",
+        "delete from gw.audit where outcome = 'denied'",
+        "truncate gw.audit",
+    ):
+        try:
+            with engine.begin() as conn:
+                conn.execute(text(attempt))
+            refused = "ACCEPTED"
+        except DBAPIError as exc:
+            refused = "refused: " + str(exc.orig).splitlines()[0]
+        evidence.observed.append(f"{attempt.split()[0]} as gateway_app -> {refused}")
+        assert refused.startswith("refused")
+    engine.dispose()
+
     viewer = await dashboard("ops.viewer", os.environ["VIEWER_PASSWORD"])
     page = await viewer.get(f"{GATEWAY}/audit")
     assert "Chain intact" in page.text

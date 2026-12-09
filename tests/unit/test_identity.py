@@ -69,3 +69,28 @@ async def test_access_token_round_trip(idp: FakeIdP) -> None:
     assert agent.tenant == "alder"
     assert agent.role == "support"
     assert await v.verify_token("nope") is None
+
+
+def test_unknown_key_ids_cannot_make_the_gateway_hammer_the_idp(idp: FakeIdP, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Each unknown `kid` makes a JWKS client refetch; the verifier allows that once per window."""
+    calls: list[str] = []
+    real = idp.get_signing_key_from_jwt
+
+    def counting(token: str) -> jwt.PyJWK:
+        calls.append(token)
+        return real(token)
+
+    monkeypatch.setattr(idp, "get_signing_key_from_jwt", counting)
+    clock = [1000.0]
+    monkeypatch.setattr("gateway.identity.time.monotonic", lambda: clock[0])
+    v = verifier(idp)
+    assert v.agent(idp.token()) is not None
+    assert v.agent(idp.token()) is not None
+    forged = [jwt.encode({"sub": "x"}, "k" * 32, headers={"kid": f"random-{i}"}) for i in range(5)]
+    for token in forged:
+        assert v.agent(token) is None
+    assert len(calls) == 2, "unknown key ids inside the window never reach the JWKS client"
+    clock[0] += 11
+    assert v.agent(forged[0]) is None
+    assert v.agent(forged[1]) is None
+    assert len(calls) == 3, "one lookup per window"

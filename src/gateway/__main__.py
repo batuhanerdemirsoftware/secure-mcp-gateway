@@ -12,18 +12,29 @@ from gateway.settings import GatewaySettings
 
 def build(settings: GatewaySettings) -> Any:  # pragma: no cover - wiring, exercised by the stack
     """Assemble the gateway from settings."""
+    from pydantic import SecretStr
+
     from gateway.core import Gateway
     from gateway.guards import RateLimiter, TaintTracker
     from gateway.identity import AgentTokenVerifier
+    from gateway.logging import get_logger
     from gateway.mcp_app import build_mcp_app, build_mcp_server
     from gateway.policy import PolicyClient
-    from gateway.signing import CallSigner, load_or_create_key
+    from gateway.signing import CallSigner, load_or_create_key, load_or_create_secret
     from gateway.store import Store
     from gateway.upstream import UpstreamPool, load_upstreams
-    from gateway.web import create_app
+    from gateway.web import create_app, weak_secret
     from mcp_servers.db import make_engine
 
     signer = CallSigner(load_or_create_key(settings.signing_key_file), settings.call_token_ttl_seconds)
+    if weak_secret(settings.session_secret.get_secret_value()):
+        # never sign dashboard sessions with a published placeholder: use a generated, persisted secret
+        get_logger("gateway").warning(
+            "session_secret.generated", reason="GATEWAY_SESSION_SECRET is empty or a placeholder"
+        )
+        settings.session_secret = SecretStr(
+            load_or_create_secret(settings.signing_key_file.with_name("session-secret"))
+        )
     pins = json.loads(settings.pins_file.read_text()) if settings.pins_file.exists() else {}
     gateway = Gateway(
         store=Store(make_engine(settings.database_url)),

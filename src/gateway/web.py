@@ -81,6 +81,14 @@ class Operator:
         self.can_approve = approver_role in roles
 
 
+STALE_PIN = "The tool's definition is not the one you reviewed, or the tool is unknown. Review it again."
+
+
+def weak_secret(value: str) -> bool:
+    """Too short, or still the placeholder from `.env.example`: anyone could forge a session with it."""
+    return len(value) < 32 or "change-me" in value
+
+
 def create_app(
     settings: GatewaySettings,
     gateway: Gateway,
@@ -91,8 +99,8 @@ def create_app(
     oidc_jwks: jwt.PyJWKClient | None = None,
 ) -> FastAPI:
     """Wire everything into one ASGI app."""
-    if not settings.session_secret.get_secret_value():
-        raise RuntimeError("GATEWAY_SESSION_SECRET must be set")
+    if weak_secret(settings.session_secret.get_secret_value()):
+        raise RuntimeError("GATEWAY_SESSION_SECRET must be at least 32 characters and not a placeholder")
     idp_http = http or httpx.AsyncClient(timeout=10)
     oidc_jwks = oidc_jwks or jwt.PyJWKClient(settings.oidc_jwks_url, cache_keys=True, lifespan=300, timeout=5)
     templates = Jinja2Templates(directory=HERE / "templates")
@@ -323,13 +331,20 @@ def create_app(
 
     @app.post("/tools/{server}/{tool}/pin")
     async def repin(
-        request: Request, server: str, tool: str, csrf: str = Form(""), op: Operator = Depends(approver)
-    ) -> RedirectResponse:
+        request: Request,
+        server: str,
+        tool: str,
+        csrf: str = Form(""),
+        reviewed: str = Form(""),
+        op: Operator = Depends(approver),
+    ) -> Response:
         check_csrf(request, csrf)
-        gateway.store.pin(server, tool, op.name)
+        if not gateway.store.pin(server, tool, op.name, reviewed):
+            # unknown tool, or the definition changed again after the approver loaded the page
+            return templates.TemplateResponse(request, "error.html", {"op": op, "message": STALE_PIN}, status_code=409)
         gateway.store.audit(
-            agent=op.name, tenant="-", tool=f"{server}.{tool}", outcome="pinned",
-            reasons=[f"{op.name} accepted the current definition"],
+            agent="gateway", tenant="-", tool=f"{server}.{tool}", outcome="pinned",
+            reasons=[f"{op.name} accepted the reviewed definition"], detail={"by": op.name, "sha": reviewed},
         )  # fmt: skip
         await gateway.refresh()
         return RedirectResponse("/tools", 303)

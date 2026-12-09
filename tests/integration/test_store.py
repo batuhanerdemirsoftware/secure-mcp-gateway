@@ -44,8 +44,9 @@ def test_gateway_role_cannot_rewrite_history(gateway_engine: Engine, owner_engin
     for sql in ("update gw.audit set outcome = 'x'", "delete from gw.audit", "truncate gw.audit"):
         with pytest.raises(DBAPIError, match="permission denied"), gateway_engine.begin() as conn:
             conn.execute(text(sql))
-    with pytest.raises(DBAPIError, match="append-only"), owner_engine.begin() as conn:
-        conn.execute(text("delete from gw.audit"))
+    for sql in ("delete from gw.audit", "truncate gw.audit"):
+        with pytest.raises(DBAPIError, match="append-only"), owner_engine.begin() as conn:
+            conn.execute(text(sql))
 
 
 def test_gateway_role_sees_no_tenant_data(gateway_engine: Engine) -> None:
@@ -68,7 +69,9 @@ def test_tool_pins_lifecycle(gateway_engine: Engine) -> None:
 
     new, _ = store.observe_tool("files", "shred", {"name": "shred"}, None)
     assert new.status == "new"
-    store.pin("files", "shred", "ops.approver")
+    assert not store.pin("files", "shred", "ops.approver", "0" * 64), "only the reviewed definition"
+    assert not store.pin("files", "missing", "ops.approver", new.seen_sha), "unknown tool"
+    assert store.pin("files", "shred", "ops.approver", new.seen_sha)
     rows = {(p["server"], p["tool"]): p for p in store.pins()}
     assert rows[("files", "shred")]["status"] == "pinned"
     assert rows[("files", "shred")]["pinned_by"] == "ops.approver"
@@ -115,3 +118,28 @@ def test_approvals_are_bound_single_use_and_expire(gateway_engine: Engine) -> No
 def test_gateway_role_cannot_rewrite_approval_terms(gateway_engine: Engine) -> None:
     with pytest.raises(DBAPIError, match="permission denied"), gateway_engine.begin() as conn:
         conn.execute(text("update gw.approvals set args_sha256 = 'x'"))
+
+
+def test_two_concurrent_presentations_use_an_approval_once(gateway_engine: Engine) -> None:
+    """Two connections race to consume the same approval; the conditional update lets one win."""
+    import threading
+
+    store = Store(gateway_engine)
+    approval_id = store.request_approval(
+        agent="alder-support", tenant="alder", tool="helpdesk.add_comment", arguments={}, args_sha256="h",
+        reasons=["write"], ttl_seconds=60, trace_id=None,
+    )  # fmt: skip
+    assert store.decide_approval(approval_id, True, "ops.approver")
+    bind = {"agent": "alder-support", "tenant": "alder", "tool": "helpdesk.add_comment", "args_sha256": "h"}
+    start, results = threading.Barrier(8), []
+
+    def present() -> None:
+        start.wait()
+        results.append(store.consume_approval(approval_id, **bind))
+
+    threads = [threading.Thread(target=present) for _ in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert sorted(results) == [False] * 7 + [True]

@@ -22,6 +22,18 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from mcp_servers.common import ISSUER, args_digest
 
 
+def load_or_create_secret(path: Path) -> str:
+    """A random secret kept next to the signing key (mode 0600), created on first start."""
+    if path.exists():
+        return path.read_text().strip()
+    secret = secrets.token_urlsafe(48)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w") as fh:
+        fh.write(secret)
+    return secret
+
+
 def load_or_create_key(path: Path) -> Ed25519PrivateKey:
     """Load the PEM key, or create one (mode 0600) on first start."""
     if path.exists():
