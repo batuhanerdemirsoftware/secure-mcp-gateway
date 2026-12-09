@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import events_table %}
+{% block title %}Audit log{% endblock %}
+{% block main %}
+<div class="head">
+  <h1>Audit log</h1>
+  <p class="lede">Append-only and hash-chained: each entry includes the hash of the one before, so an edited or deleted row breaks the chain.</p>
+</div>
+<section class="chain {{ 'chain-ok' if chain.ok else 'chain-bad' }}" role="status">
+  {% if chain.ok %}<strong>Chain intact</strong> · {{ chain.checked }} entries verified from the first.
+  {% else %}<strong>Chain broken at entry {{ chain.broken_at }}</strong> · entries after it cannot be trusted.{% endif %}
+</section>
+<form class="filters" method="get" action="/audit">
+  <label for="outcome">Decision</label>
+  <select id="outcome" name="outcome">
+    <option value="">All</option>
+    {% for o in ["allowed", "denied", "approval_required", "approved", "rejected", "output_blocked", "quarantined", "rate_limited", "upstream_error", "tool_error", "pinned"] %}
+    <option value="{{ o }}" {% if outcome == o %}selected{% endif %}>{{ o | replace("_", " ") }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-small" type="submit">Filter</button>
+</form>
+{{ events_table(events, "Audit entries") }}
+{% endblock %}

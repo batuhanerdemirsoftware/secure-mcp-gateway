@@ -1,0 +1,34 @@
+{% macro outcome(name) -%}
+<span class="sig sig-{{ outcome_class.get(name, 'hold') }}"><i aria-hidden="true"></i>{{ name | replace("_", " ") }}</span>
+{%- endmacro %}
+
+{% macro trace(trace_id) -%}
+{% if trace_id and traces_url %}<a class="mono" href="{{ traces_url.format(trace_id=trace_id) }}" target="_blank" rel="noopener noreferrer" title="Open the trace in Jaeger">{{ trace_id[:8] }}</a>{% elif trace_id %}<span class="mono">{{ trace_id[:8] }}</span>{% else %}<span class="dim">–</span>{% endif %}
+{%- endmacro %}
+
+{% macro when(ts) -%}
+<time datetime="{{ ts.isoformat() }}">{{ ts.strftime("%H:%M:%S") }}</time>
+{%- endmacro %}
+
+{% macro events_table(events, caption) -%}
+<div class="table-wrap" tabindex="0" role="region" aria-label="{{ caption }}">
+<table class="events" data-live-events>
+  <caption class="sr-only">{{ caption }}</caption>
+  <thead><tr><th scope="col">#</th><th scope="col">Time (UTC)</th><th scope="col">Agent</th><th scope="col">Tool</th><th scope="col">Decision</th><th scope="col">Why</th><th scope="col">Trace</th></tr></thead>
+  <tbody>
+  {% for e in events %}
+    <tr data-seq="{{ e.seq }}">
+      <td class="mono dim">{{ e.seq }}</td>
+      <td class="mono">{{ when(e.at) }}</td>
+      <td><span class="mono">{{ e.agent }}</span>{% if e.tenant != "-" %}<small class="dim"> · {{ e.tenant }}</small>{% endif %}</td>
+      <td class="mono">{{ e.tool }}</td>
+      <td>{{ outcome(e.outcome) }}</td>
+      <td class="why">{{ e.reasons | join("; ") if e.reasons else "" }}{% if e.detail and e.detail.injection_signals %} <span class="tag tag-warn">injection signals: {{ e.detail.injection_signals | join(", ") }}</span>{% endif %}</td>
+      <td>{{ trace(e.trace_id) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if not events %}<p class="empty">No calls yet. Run the agents demo: <code>docker compose run --rm agents</code></p>{% endif %}
+{%- endmacro %}

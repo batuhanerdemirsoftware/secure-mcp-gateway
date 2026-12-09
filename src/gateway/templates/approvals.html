@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import trace, when %}
+{% block title %}Approvals{% endblock %}
+{% block main %}
+<div class="head">
+  <h1>Approvals</h1>
+  <p class="lede">An approval is single-use and bound to one agent, tenant, tool and exact arguments. It expires if nobody decides.</p>
+</div>
+{% if not op.can_approve %}<p class="note">You can view the queue. Deciding needs the <code>approver</code> role.</p>{% endif %}
+{% if approvals %}
+<ol class="cards">
+  {% for a in approvals %}
+  <li class="card card-{{ a.status }}" id="{{ a.id }}">
+    <div class="card-top">
+      <span class="mono strong">{{ a.tool }}</span>
+      <span class="badge badge-{{ a.status }}">{{ a.status }}</span>
+    </div>
+    <dl class="kv">
+      <dt>Agent</dt><dd class="mono">{{ a.agent }} <small class="dim">· {{ a.tenant }}</small></dd>
+      <dt>Why held</dt><dd>{{ a.reasons | join("; ") }}</dd>
+      <dt>Requested</dt><dd>{{ when(a.created_at) }} · expires {{ when(a.expires_at) }}</dd>
+      <dt>Trace</dt><dd>{{ trace(a.trace_id) }}</dd>
+      {% if a.decided_by %}<dt>Decided by</dt><dd>{{ a.decided_by }} at {{ when(a.decided_at) }}</dd>{% endif %}
+      {% if a.used_at %}<dt>Used</dt><dd>{{ when(a.used_at) }}</dd>{% endif %}
+    </dl>
+    <details {% if a.status == "pending" %}open{% endif %}>
+      <summary>Exact arguments</summary>
+      <pre class="args">{{ a.arguments | tojson(indent=2) }}</pre>
+    </details>
+    {% if a.status == "pending" and op.can_approve %}
+    <form method="post" action="/approvals/{{ a.id }}" class="decide">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="btn btn-ok" name="decision" value="approve">Approve once</button>
+      <button class="btn btn-stop" name="decision" value="reject">Reject</button>
+    </form>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ol>
+{% else %}
+<p class="empty">No approval requests yet. When an agent tries a write action, or reads personal data after a tool returned suspicious text, the request appears here.</p>
+{% endif %}
+{% endblock %}

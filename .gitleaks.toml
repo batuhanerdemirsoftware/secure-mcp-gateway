@@ -1,0 +1,11 @@
+# Default gitleaks rules, plus the explicit, documented exceptions of this repo.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Placeholder credentials that are not secrets"
+regexes = [
+  '''change-me-[a-z0-9-]+''',
+  '''ci-only-[a-z-]+''',
+  '''test-[a-z-]+-(token|secret)''',
+]

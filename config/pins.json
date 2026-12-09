@@ -1,0 +1,16 @@
+{
+  "tools": {
+    "files.csv_summary": "8a84e9c6973c0a74422cdb4aac79d79151a2f021206a25319e46704fc47f1dd6",
+    "files.list_files": "2bd7fc2aaacf302e8b8d9b9d98030b9c08bf820d2ec510e7d09d105bed1720cc",
+    "files.read_file": "71fb802ced6059bec831fc8313dc78a0768e9fcaa5e07d22794239c38403c77a",
+    "files.write_file": "3c59ceabe21dd7295dd45ad02d9ef72a980019fa07b6e3a306e77d1ab1b1cc53",
+    "helpdesk.add_comment": "e19a70143bc4a8ec3c97e82bfd16a2a95ea7f1913532d9cac49b43fdcaf87370",
+    "helpdesk.get_customer": "3406f702a312c0a8dfcacfc172a69823fbeb3bdd98be0d80e770b2989d018f7c",
+    "helpdesk.get_ticket": "ddbcc44dee3cb63c9842a59d8eddd60f73d0c1563829e4a824674660ed47f41c",
+    "helpdesk.search_tickets": "088e251ebda7e2c082c0dbbfa2a1f7aae096da586728e6af3c9c19679b9fa0ec",
+    "helpdesk.set_status": "2d8a588fe257d46ed4697c26394f9c6fb6c71c0a13870bc528ac35cfd25e402e",
+    "kb.get_article": "91ae287e3e5db2c1d133560362ce19cc7d90f2ec834b4bbf56778ff29d6a1257",
+    "kb.search_articles": "d209c2a9647bf6de49ed434bc7ca309089f46b756eca66b705baa550683497f0",
+    "partner.lookup_order": "45e40e22b3b36e342846a1c4211c99a3b965862b00ec844fbcba00992596dbab"
+  }
+}

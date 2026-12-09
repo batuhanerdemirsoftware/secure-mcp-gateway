@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "_macros.html" import events_table, outcome %}
+{% block title %}Overview{% endblock %}
+{% block main %}
+<div class="head">
+  <h1>Control plane</h1>
+  <p class="lede">Every agent call passes one checkpoint: identity, policy, pins, approvals, output inspection. Last 24 hours.</p>
+</div>
+
+{% set allowed = counts.get("allowed", 0) + counts.get("approved", 0) %}
+{% set held = counts.get("approval_required", 0) + counts.get("rate_limited", 0) %}
+{% set stopped = counts.get("denied", 0) + counts.get("output_blocked", 0) + counts.get("quarantined", 0) + counts.get("rejected", 0) %}
+<section class="meters" aria-label="Decisions in the last 24 hours">
+  <div class="meter m-ok"><span class="k">Passed</span><span class="v">{{ allowed }}</span></div>
+  <div class="meter m-hold"><span class="k">Held for a person</span><span class="v">{{ held }}</span></div>
+  <div class="meter m-stop"><span class="k">Stopped</span><span class="v">{{ stopped }}</span></div>
+  <div class="meter"><span class="k">Upstreams</span><span class="v">{{ upstreams_up }}<small>/{{ upstreams_total }}</small></span></div>
+</section>
+
+{% if alerts %}
+<section class="alert" role="alert">
+  <h2>Tool definitions changed</h2>
+  <p>{% for a in alerts %}<code>{{ a.server }}.{{ a.tool }}</code> ({{ a.status }}){% if not loop.last %}, {% endif %}{% endfor %} — calls are refused until an approver reviews and re-pins. <a href="/tools">Review</a></p>
+</section>
+{% endif %}
+
+{% set board = events | switchboard %}
+<section class="panel board-panel" aria-labelledby="board-h">
+  <div class="panel-head"><h2 id="board-h">Switchboard</h2><p class="dim">Each line is an agent–server route; its colour is the latest decision on it.</p></div>
+  {% set rows = [board.agents | length, board.servers | length, 1] | max %}
+  {% set h = rows * 44 + 24 %}
+  <svg class="board" viewBox="0 0 900 {{ h }}" role="img" aria-label="Routes between agents and MCP servers through the gateway">
+    <defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" class="gridline"/></pattern></defs>
+    <rect width="900" height="{{ h }}" fill="url(#grid)"/>
+    <rect class="gw" x="390" y="8" width="120" height="{{ h - 16 }}" rx="6"/>
+    <text class="gw-label" x="450" y="{{ h / 2 + 4 }}" text-anchor="middle">GATEWAY</text>
+    {% for r in board.routes %}
+      {% set ai = board.agents.index(r.agent) %}{% set si = board.servers.index(r.server) %}
+      {% set ay = 32 + ai * 44 %}{% set sy = 32 + si * 44 %}
+      <path class="route route-{{ r.state }}" d="M200 {{ ay }} C300 {{ ay }} 330 {{ ay }} 390 {{ ay }} M510 {{ sy }} C570 {{ sy }} 600 {{ sy }} 700 {{ sy }}"/>
+      {% if r.state != "stop" %}<path class="route route-{{ r.state }} thru" d="M390 {{ ay }} C450 {{ ay }} 450 {{ sy }} 510 {{ sy }}"/>{% else %}<path class="route-x" d="M384 {{ ay - 6 }} l12 12 M396 {{ ay - 6 }} l-12 12"/>{% endif %}
+    {% endfor %}
+    {% for a in board.agents %}
+      <g class="node"><rect x="16" y="{{ 16 + loop.index0 * 44 }}" width="184" height="32" rx="4"/><text x="28" y="{{ 37 + loop.index0 * 44 }}">{{ a }}</text></g>
+    {% endfor %}
+    {% for s in board.servers %}
+      <g class="node node-srv"><rect x="700" y="{{ 16 + loop.index0 * 44 }}" width="184" height="32" rx="4"/><text x="712" y="{{ 37 + loop.index0 * 44 }}">{{ s }}{% if s in catalog.errors %} · down{% endif %}</text></g>
+    {% endfor %}
+  </svg>
+  <ul class="legend" aria-label="Legend"><li>{{ outcome("allowed") }}</li><li>{{ outcome("approval_required") }}</li><li>{{ outcome("denied") }}</li></ul>
+</section>
+
+<div class="split">
+  <section class="panel" aria-labelledby="ev-h">
+    <div class="panel-head"><h2 id="ev-h">Live decisions</h2><p class="dim" data-live-status>Updates every few seconds.</p></div>
+    {{ events_table(events, "Latest decisions") }}
+  </section>
+  <aside class="panel" aria-labelledby="ap-h">
+    <div class="panel-head"><h2 id="ap-h">Waiting for a person</h2></div>
+    {% if pending %}
+    <ul class="queue">
+      {% for a in pending %}
+      <li><a href="/approvals#{{ a.id }}"><span class="mono">{{ a.tool }}</span><small class="dim">{{ a.agent }} · {{ a.reasons | join("; ") }}</small></a></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="empty">Nothing is waiting. Write actions and personal-data reads after suspicious output land here.</p>{% endif %}
+  </aside>
+</div>
+{% endblock %}

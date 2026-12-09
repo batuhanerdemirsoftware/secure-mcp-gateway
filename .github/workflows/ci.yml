@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_FROZEN: "1"
+  OPA_IMAGE: openpolicyagent/opa@sha256:122d5f681998773f0d25825dcb27d42e33f3324c0944206f44b5e6c6be3d4ef9 # 1.23.0 static
+
+jobs:
+  lint:
+    name: Lint and types
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - run: uv sync
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run mypy
+
+  policy:
+    name: Policy tests (OPA / Rego)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: docker run --rm -v "$PWD/policies:/p:ro" -w /p "$OPA_IMAGE" test . -v
+      - run: docker run --rm -v "$PWD/policies:/p:ro" -w /p "$OPA_IMAGE" fmt --list --fail .
+      - name: Policy check (opa check --strict)
+        run: docker run --rm -v "$PWD/policies:/p:ro" -w /p "$OPA_IMAGE" check --strict .
+
+  test:
+    name: Tests (PostgreSQL 17, row-level security)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: cp .env.example .env
+      - name: Unit + integration tests with branch coverage (fails under 80 %)
+        run: docker compose --profile test run --rm --build tests pytest --cov
+      - if: always()
+        run: docker compose --profile test down -v
+
+  security:
+    name: Secret scan & dependency audit
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # scan the full history, not just the last commit
+      - name: gitleaks (full git history)
+        run: >-
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --redact --verbose --exit-code 1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+      - name: pip-audit (runtime dependencies, from the lock file)
+        run: |
+          uv export --no-dev --no-emit-project --format requirements-txt > /tmp/requirements.txt
+          uv run --only-group dev pip-audit --strict --require-hashes --disable-pip -r /tmp/requirements.txt
+
+  smoke:
+    name: Compose smoke test + multi-agent demo + attack suite
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: cp .env.example .env
+      - run: docker compose up -d --build --wait
+      - name: The gateway and its dependencies report healthy
+        run: |
+          curl -fsS localhost:8700/health | jq -e '.status == "ok" and .database == "ok" and .policy == "ok"'
+          curl -fsS localhost:8700/.well-known/jwks.json | jq -e '.keys[0].kty == "OKP" and (.keys[0] | has("d") | not)'
+          curl -fsS localhost:8780/realms/agents/.well-known/openid-configuration | jq -e '.issuer == "http://localhost:8780/realms/agents"'
+      - name: The MCP endpoint refuses calls without an agent token
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8700/mcp -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')
+          test "$code" = 401
+      - name: Multi-agent demo (LangGraph, offline planner) hits every control
+        run: |
+          docker compose --profile demo run --rm -T agents | tee /tmp/demo.txt
+          grep -q 'coordinator\] planned · sees 0 tools' /tmp/demo.txt
+          grep -q 'helpdesk.get_customer.*approval_required' /tmp/demo.txt
+          grep -q 'helpdesk.add_comment.*denied.*not on the allow-list' /tmp/demo.txt
+          grep -q 'files.write_file.*approval_required' /tmp/demo.txt
+      - name: Attack suite (every attack must fail safely)
+        run: |
+          mkdir -p reports && chmod a+rwx reports
+          docker compose --profile test run --rm --build -T security-tests
+      - name: One trace spans agents, gateway and MCP servers
+        run: |
+          sleep 5
+          curl -fsS localhost:16686/api/v3/services | jq -e '.services | index("agents") and index("gateway") and index("helpdesk")'
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: security-report
+          path: reports/security-report.*
+          if-no-files-found: ignore
+      - if: failure()
+        run: docker compose logs --no-color
+      - if: always()
+        run: docker compose --profile test down -v

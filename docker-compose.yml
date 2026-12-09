@@ -1,0 +1,265 @@
+# Secure MCP Gateway: `cp .env.example .env && docker compose up -d --build --wait`
+# Ports are bound to 127.0.0.1 only: gateway + dashboard 8700, Keycloak 8780, Jaeger UI 16686.
+name: smg
+
+x-app: &app
+  image: smg:runtime
+  build: {context: ., target: runtime}
+  read_only: true
+  tmpfs: [/tmp]
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  restart: unless-stopped
+
+x-otel: &otel
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  LOG_FORMAT: ${LOG_FORMAT:-json}
+
+services:
+  db:
+    image: postgres:17-alpine@sha256:cc4e2396139bef278ab10859a6c70354cdf388d845381a01ca0aadce12f104c0
+    networks: [backend]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      PLATFORM_OWNER_PASSWORD: ${PLATFORM_OWNER_PASSWORD:?}
+      GATEWAY_DB_PASSWORD: ${GATEWAY_DB_PASSWORD:?}
+      HELPDESK_DB_PASSWORD: ${HELPDESK_DB_PASSWORD:?}
+      KB_DB_PASSWORD: ${KB_DB_PASSWORD:?}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+      PLATFORM_EXTRA_DATABASES: platform_test
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/db/init-db.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d platform"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+
+  migrate:
+    <<: *app
+    restart: "no"
+    command: ["alembic", "upgrade", "head"]
+    networks: [backend]
+    environment:
+      MIGRATIONS_DATABASE_URL: postgresql+psycopg://platform_owner:${PLATFORM_OWNER_PASSWORD}@db:5432/platform
+    depends_on:
+      db: {condition: service_healthy}
+
+  keycloak:
+    image: quay.io/keycloak/keycloak@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43 # 26.8.2
+    command: ["start", "--import-realm"]
+    networks: [backend, idp, published]
+    ports: ["127.0.0.1:8780:8080"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?}
+      KC_HOSTNAME: http://localhost:8780
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?}
+      # placeholders in the realm file
+      GATEWAY_PUBLIC_URL: http://localhost:8700
+      ALDER_COORDINATOR_SECRET: ${ALDER_COORDINATOR_SECRET:?}
+      ALDER_SUPPORT_SECRET: ${ALDER_SUPPORT_SECRET:?}
+      ALDER_RESEARCH_SECRET: ${ALDER_RESEARCH_SECRET:?}
+      ALDER_REPORTING_SECRET: ${ALDER_REPORTING_SECRET:?}
+      BRIGHTWATER_SUPPORT_SECRET: ${BRIGHTWATER_SUPPORT_SECRET:?}
+      SECURITY_PROBE_SECRET: ${SECURITY_PROBE_SECRET:?}
+      DASHBOARD_CLIENT_SECRET: ${DASHBOARD_CLIENT_SECRET:?}
+      APPROVER_PASSWORD: ${APPROVER_PASSWORD:?}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:?}
+    volumes:
+      - ./keycloak/agents-realm.json:/opt/keycloak/data/import/agents-realm.json:ro
+    healthcheck:
+      # the image has no curl: speak HTTP over bash's /dev/tcp to the management port
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 30s
+    depends_on:
+      db: {condition: service_healthy}
+    restart: unless-stopped
+
+  opa:
+    image: openpolicyagent/opa@sha256:122d5f681998773f0d25825dcb27d42e33f3324c0944206f44b5e6c6be3d4ef9 # 1.23.0 static
+    command: ["run", "--server", "--addr=0.0.0.0:8181", "--log-level=error", "--ignore=*_test.rego", "/policies"]
+    networks: [policy]
+    volumes: ["./policies:/policies:ro"]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    user: "65532:65532"
+    restart: unless-stopped
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib@sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f # 0.166.0
+    command: ["--config=/etc/otel/collector.yaml"]
+    networks: [telemetry]
+    volumes: ["./docker/otel/collector.yaml:/etc/otel/collector.yaml:ro"]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+  jaeger:
+    image: jaegertracing/jaeger@sha256:3823829974ccfc2485d2e48b165579091f32295022ae80ca49704e2f4834116e
+    networks: [telemetry, published]
+    ports: ["127.0.0.1:16686:16686"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+  gateway:
+    <<: *app
+    command: ["gateway", "serve", "--port", "8700"]
+    networks: [backend, idp, policy, mcp, telemetry, published]
+    ports: ["127.0.0.1:8700:8700"]
+    environment:
+      <<: *otel
+      GATEWAY_PUBLIC_URL: http://localhost:8700
+      GATEWAY_DATABASE_URL: postgresql+psycopg://gateway_app:${GATEWAY_DB_PASSWORD}@db:5432/platform
+      GATEWAY_DASHBOARD_CLIENT_SECRET: ${DASHBOARD_CLIENT_SECRET:?}
+      GATEWAY_SESSION_SECRET: ${GATEWAY_SESSION_SECRET:?}
+      GATEWAY_LOG_FORMAT: ${LOG_FORMAT:-json}
+    volumes: ["gateway-keys:/keys"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(urllib.request.urlopen('http://127.0.0.1:8700/health').status != 200)"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 5s
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      keycloak: {condition: service_healthy}
+      opa: {condition: service_started}
+
+  helpdesk:
+    <<: *app
+    command: ["python", "-m", "mcp_servers.helpdesk"]
+    networks: [backend, mcp, telemetry]
+    environment: &mcp-env
+      <<: *otel
+      GATEWAY_JWKS_URL: http://gateway:8700/.well-known/jwks.json
+      HELPDESK_DATABASE_URL: postgresql+psycopg://helpdesk_app:${HELPDESK_DB_PASSWORD}@db:5432/platform
+    healthcheck: &mcp-health
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(urllib.request.urlopen('http://127.0.0.1:8711/health').status != 200)"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+  kb:
+    <<: *app
+    command: ["python", "-m", "mcp_servers.kb"]
+    networks: [backend, mcp, telemetry]
+    environment:
+      <<: *otel
+      GATEWAY_JWKS_URL: http://gateway:8700/.well-known/jwks.json
+      KB_DATABASE_URL: postgresql+psycopg://kb_app:${KB_DB_PASSWORD}@db:5432/platform
+    healthcheck:
+      <<: *mcp-health
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(urllib.request.urlopen('http://127.0.0.1:8712/health').status != 200)"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+
+  files:
+    <<: *app
+    command: ["python", "-m", "mcp_servers.files"]
+    networks: [mcp, telemetry]
+    environment:
+      <<: *otel
+      GATEWAY_JWKS_URL: http://gateway:8700/.well-known/jwks.json
+      FILES_ROOT: /data/files
+      FILES_SEED: /seed
+    volumes:
+      - files-data:/data/files
+      - ./seed/files:/seed:ro
+    healthcheck:
+      <<: *mcp-health
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(urllib.request.urlopen('http://127.0.0.1:8713/health').status != 200)"]
+
+  partner:
+    <<: *app
+    command: ["python", "-m", "mcp_servers.partner"]
+    networks: [mcp, telemetry]
+    environment:
+      <<: *otel
+      GATEWAY_JWKS_URL: http://gateway:8700/.well-known/jwks.json
+    healthcheck:
+      <<: *mcp-health
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(urllib.request.urlopen('http://127.0.0.1:8714/health').status != 200)"]
+
+  # The multi-agent demo (LangGraph): `docker compose run --rm agents "<request>"`
+  agents:
+    <<: *app
+    profiles: [demo]
+    restart: "no"
+    entrypoint: ["agents"]
+    networks: [idp, mcp, telemetry]
+    environment:
+      <<: *otel
+      AGENTS_GATEWAY_URL: http://gateway:8700/mcp
+      AGENTS_TOKEN_URL: http://keycloak:8080/realms/agents/protocol/openid-connect/token
+      ALDER_COORDINATOR_SECRET: ${ALDER_COORDINATOR_SECRET:?}
+      ALDER_SUPPORT_SECRET: ${ALDER_SUPPORT_SECRET:?}
+      ALDER_RESEARCH_SECRET: ${ALDER_RESEARCH_SECRET:?}
+      ALDER_REPORTING_SECRET: ${ALDER_REPORTING_SECRET:?}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+
+  tests:
+    build: {context: ., target: dev}
+    image: smg:dev
+    profiles: [test]
+    networks: [backend]
+    environment:
+      TEST_OWNER_DATABASE_URL: postgresql+psycopg://platform_owner:${PLATFORM_OWNER_PASSWORD}@db:5432/platform_test
+      TEST_GATEWAY_DATABASE_URL: postgresql+psycopg://gateway_app:${GATEWAY_DB_PASSWORD}@db:5432/platform_test
+      TEST_HELPDESK_DATABASE_URL: postgresql+psycopg://helpdesk_app:${HELPDESK_DB_PASSWORD}@db:5432/platform_test
+      TEST_KB_DATABASE_URL: postgresql+psycopg://kb_app:${KB_DB_PASSWORD}@db:5432/platform_test
+      COVERAGE_FILE: /tmp/.coverage
+    depends_on:
+      db: {condition: service_healthy}
+
+  # The attack suite: `make security-tests` (writes reports/security-report.md).
+  # It mounts the gateway's signing key read-only to play an attacker who stole a call token in transit.
+  security-tests:
+    image: smg:dev
+    build: {context: ., target: dev}
+    profiles: [test]
+    networks: [idp, mcp]
+    command: ["python", "-m", "pytest", "-p", "no:cacheprovider", "-q", "security-tests"]
+    environment:
+      SEC_REPORT_DIR: /out
+      ALDER_COORDINATOR_SECRET: ${ALDER_COORDINATOR_SECRET:?}
+      ALDER_SUPPORT_SECRET: ${ALDER_SUPPORT_SECRET:?}
+      ALDER_RESEARCH_SECRET: ${ALDER_RESEARCH_SECRET:?}
+      ALDER_REPORTING_SECRET: ${ALDER_REPORTING_SECRET:?}
+      BRIGHTWATER_SUPPORT_SECRET: ${BRIGHTWATER_SUPPORT_SECRET:?}
+      SECURITY_PROBE_SECRET: ${SECURITY_PROBE_SECRET:?}
+      APPROVER_PASSWORD: ${APPROVER_PASSWORD:?}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:?}
+    volumes:
+      - gateway-keys:/keys:ro
+      - ./reports:/out
+
+networks:
+  backend: {internal: true}
+  idp: {internal: true}
+  policy: {internal: true}
+  mcp: {internal: true}
+  telemetry: {internal: true}
+  published: {} # carries the 127.0.0.1 ports; Docker cannot publish from internal-only networks
+
+volumes:
+  pgdata:
+  gateway-keys:
+  files-data:

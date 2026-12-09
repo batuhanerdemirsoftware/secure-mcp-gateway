@@ -1,0 +1,14 @@
+# MCP servers behind the gateway. Agents see their tools as `<name>.<tool>`.
+upstreams:
+  - name: helpdesk
+    url: http://helpdesk:8711/mcp
+    description: Support tickets and customers (PostgreSQL, row-level security per tenant)
+  - name: kb
+    url: http://kb:8712/mcp
+    description: Internal knowledge base (read-only)
+  - name: files
+    url: http://files:8713/mcp
+    description: Tenant file store (path-confined, sandboxed parsing)
+  - name: partner
+    url: http://partner:8714/mcp
+    description: Third-party logistics partner (not under the platform's control)

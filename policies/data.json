@@ -1,0 +1,35 @@
+{
+  "gateway": {
+    "tools": {
+      "helpdesk.search_tickets": {"server": "helpdesk", "scope": "helpdesk.read", "effect": "read"},
+      "helpdesk.get_ticket": {"server": "helpdesk", "scope": "helpdesk.read", "effect": "read"},
+      "helpdesk.get_customer": {"server": "helpdesk", "scope": "helpdesk.pii", "effect": "read", "personal_data": true},
+      "helpdesk.add_comment": {"server": "helpdesk", "scope": "helpdesk.write", "effect": "write"},
+      "helpdesk.set_status": {"server": "helpdesk", "scope": "helpdesk.write", "effect": "write"},
+      "kb.search_articles": {"server": "kb", "scope": "kb.read", "effect": "read"},
+      "kb.get_article": {"server": "kb", "scope": "kb.read", "effect": "read"},
+      "files.list_files": {"server": "files", "scope": "files.read", "effect": "read"},
+      "files.read_file": {"server": "files", "scope": "files.read", "effect": "read"},
+      "files.csv_summary": {"server": "files", "scope": "files.read", "effect": "read"},
+      "files.write_file": {"server": "files", "scope": "files.write", "effect": "write"},
+      "partner.lookup_order": {"server": "partner", "scope": "partner.read", "effect": "read"}
+    },
+    "roles": {
+      "coordinator": {"tools": [], "path_prefixes": []},
+      "support": {
+        "tools": ["helpdesk.search_tickets", "helpdesk.get_ticket", "helpdesk.get_customer", "helpdesk.add_comment", "helpdesk.set_status", "kb.search_articles", "kb.get_article"],
+        "path_prefixes": []
+      },
+      "research": {
+        "tools": ["kb.search_articles", "kb.get_article", "files.list_files", "files.read_file", "files.csv_summary", "partner.lookup_order"],
+        "path_prefixes": ["reports/", "shared/"]
+      },
+      "reporting": {
+        "tools": ["files.list_files", "files.read_file", "files.csv_summary", "files.write_file"],
+        "path_prefixes": ["reports/"]
+      }
+    },
+    "limits": {"max_limit": 25, "max_comment_chars": 2000},
+    "link_allowlist": ["help.alder-dental.example", "help.brightwater-logistics.example"]
+  }
+}

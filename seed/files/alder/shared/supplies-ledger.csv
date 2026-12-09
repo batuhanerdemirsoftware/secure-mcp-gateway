@@ -1,0 +1,901 @@
+shipment_id,depot,pallets,weight_kg,status
+AF-40000,East,5,6548,held
+AF-40001,North,3,8859,delivered
+AF-40002,East,19,1030,held
+AF-40003,South,2,1488,in transit
+AF-40004,West,3,4023,delivered
+AF-40005,West,2,2108,delivered
+AF-40006,North,19,6579,delivered
+AF-40007,South,2,2261,in transit
+AF-40008,West,5,8938,delivered
+AF-40009,East,18,3041,delivered
+AF-40010,South,12,1676,held
+AF-40011,North,19,1056,held
+AF-40012,South,16,8791,in transit
+AF-40013,East,15,7504,in transit
+AF-40014,East,8,3025,held
+AF-40015,South,3,4999,held
+AF-40016,West,29,5707,held
+AF-40017,West,10,1279,delivered
+AF-40018,West,6,5684,delivered
+AF-40019,West,14,722,held
+AF-40020,North,25,5220,in transit
+AF-40021,East,20,8217,held
+AF-40022,West,3,1613,in transit
+AF-40023,West,23,1144,delivered
+AF-40024,East,21,7381,in transit
+AF-40025,West,29,5765,delivered
+AF-40026,West,12,2833,held
+AF-40027,North,16,1045,delivered
+AF-40028,East,5,4136,in transit
+AF-40029,West,30,8214,delivered
+AF-40030,South,15,6660,held
+AF-40031,East,29,2323,in transit
+AF-40032,East,23,6884,in transit
+AF-40033,West,8,2552,delivered
+AF-40034,South,5,3880,held
+AF-40035,South,1,8025,held
+AF-40036,South,9,4699,delivered
+AF-40037,South,14,8838,in transit
+AF-40038,East,5,8525,held
+AF-40039,North,15,6508,in transit
+AF-40040,West,13,1776,in transit
+AF-40041,West,2,3202,delivered
+AF-40042,South,15,2739,delivered
+AF-40043,East,20,941,delivered
+AF-40044,North,19,2558,held
+AF-40045,North,12,497,delivered
+AF-40046,South,20,6244,delivered
+AF-40047,East,12,6046,in transit
+AF-40048,North,4,8076,in transit
+AF-40049,West,16,5189,delivered
+AF-40050,South,4,5693,held
+AF-40051,East,16,2725,held
+AF-40052,North,7,8734,in transit
+AF-40053,South,23,8979,delivered
+AF-40054,East,21,1571,held
+AF-40055,East,17,6088,delivered
+AF-40056,East,25,3730,held
+AF-40057,East,21,3734,held
+AF-40058,South,26,4002,in transit
+AF-40059,South,7,8560,in transit
+AF-40060,East,24,554,delivered
+AF-40061,East,16,4326,delivered
+AF-40062,East,15,5806,in transit
+AF-40063,North,8,1753,delivered
+AF-40064,West,7,5613,delivered
+AF-40065,West,20,111,in transit
+AF-40066,East,26,1469,held
+AF-40067,North,30,6445,held
+AF-40068,South,16,3004,in transit
+AF-40069,East,3,6565,in transit
+AF-40070,West,24,1471,held
+AF-40071,South,6,2161,delivered
+AF-40072,South,19,7704,held
+AF-40073,South,20,7851,held
+AF-40074,East,5,2226,delivered
+AF-40075,North,26,1763,held
+AF-40076,South,14,3271,delivered
+AF-40077,North,9,3566,in transit
+AF-40078,South,25,5421,in transit
+AF-40079,West,27,2227,delivered
+AF-40080,East,29,7586,held
+AF-40081,West,27,8299,delivered
+AF-40082,South,17,8444,delivered
+AF-40083,West,25,3080,held
+AF-40084,North,25,2534,delivered
+AF-40085,South,16,2051,held
+AF-40086,North,11,8572,held
+AF-40087,West,26,1818,held
+AF-40088,North,8,3214,in transit
+AF-40089,North,25,1681,held
+AF-40090,West,18,536,delivered
+AF-40091,West,11,8362,held
+AF-40092,South,23,4621,in transit
+AF-40093,West,17,4137,held
+AF-40094,East,30,3399,in transit
+AF-40095,South,14,2072,in transit
+AF-40096,West,11,1268,held
+AF-40097,South,14,1278,delivered
+AF-40098,East,26,2084,delivered
+AF-40099,East,5,4226,delivered
+AF-40100,West,8,1622,in transit
+AF-40101,West,6,3745,delivered
+AF-40102,West,17,6696,in transit
+AF-40103,West,7,5922,in transit
+AF-40104,North,24,6075,delivered
+AF-40105,East,18,7594,in transit
+AF-40106,North,13,5511,held
+AF-40107,East,17,1133,delivered
+AF-40108,South,29,1796,delivered
+AF-40109,East,9,728,delivered
+AF-40110,East,25,2202,in transit
+AF-40111,East,13,2527,held
+AF-40112,West,23,5438,delivered
+AF-40113,East,2,3083,in transit
+AF-40114,North,9,355,held
+AF-40115,North,26,4348,delivered
+AF-40116,South,3,4412,delivered
+AF-40117,West,1,5636,held
+AF-40118,West,30,4468,held
+AF-40119,South,2,8712,held
+AF-40120,South,4,2725,in transit
+AF-40121,North,6,3385,in transit
+AF-40122,East,17,3452,in transit
+AF-40123,West,17,2994,in transit
+AF-40124,East,26,377,in transit
+AF-40125,North,1,382,held
+AF-40126,South,17,7858,delivered
+AF-40127,West,4,7160,held
+AF-40128,West,18,6520,held
+AF-40129,East,23,3605,delivered
+AF-40130,East,7,2369,in transit
+AF-40131,East,2,2206,delivered
+AF-40132,North,21,4267,in transit
+AF-40133,South,2,1464,held
+AF-40134,West,28,8369,held
+AF-40135,East,20,4048,held
+AF-40136,East,2,7607,delivered
+AF-40137,South,9,7384,delivered
+AF-40138,East,12,5469,held
+AF-40139,East,8,644,in transit
+AF-40140,South,12,3077,delivered
+AF-40141,East,13,1454,in transit
+AF-40142,East,17,3372,delivered
+AF-40143,North,3,4408,delivered
+AF-40144,South,13,762,in transit
+AF-40145,North,10,5064,held
+AF-40146,South,3,8750,delivered
+AF-40147,West,25,5423,held
+AF-40148,West,5,4735,held
+AF-40149,South,2,8484,held
+AF-40150,West,24,8362,delivered
+AF-40151,North,27,3847,delivered
+AF-40152,North,2,2260,held
+AF-40153,East,4,6250,in transit
+AF-40154,North,21,388,held
+AF-40155,South,16,4401,delivered
+AF-40156,West,26,1228,held
+AF-40157,North,22,8697,delivered
+AF-40158,West,9,1299,in transit
+AF-40159,South,24,3442,delivered
+AF-40160,West,16,6347,delivered
+AF-40161,West,30,4787,delivered
+AF-40162,South,3,2495,in transit
+AF-40163,East,21,5067,held
+AF-40164,South,1,7983,delivered
+AF-40165,West,9,1710,held
+AF-40166,South,22,8101,in transit
+AF-40167,East,15,7713,in transit
+AF-40168,North,29,3344,in transit
+AF-40169,North,30,7828,delivered
+AF-40170,East,15,1332,held
+AF-40171,West,9,6418,delivered
+AF-40172,South,3,1559,delivered
+AF-40173,East,12,2252,held
+AF-40174,East,29,1926,held
+AF-40175,East,8,8237,in transit
+AF-40176,West,1,2686,delivered
+AF-40177,West,22,7465,in transit
+AF-40178,East,24,2385,in transit
+AF-40179,East,13,5258,delivered
+AF-40180,East,1,5397,in transit
+AF-40181,West,4,3287,held
+AF-40182,North,29,4828,in transit
+AF-40183,East,3,6517,in transit
+AF-40184,North,12,7093,in transit
+AF-40185,North,9,1746,delivered
+AF-40186,East,21,2519,delivered
+AF-40187,East,14,8451,in transit
+AF-40188,South,25,6196,in transit
+AF-40189,North,26,6634,held
+AF-40190,South,24,1400,delivered
+AF-40191,West,15,2350,held
+AF-40192,East,16,882,held
+AF-40193,South,6,7816,in transit
+AF-40194,East,10,4958,in transit
+AF-40195,East,13,3990,in transit
+AF-40196,West,18,6541,delivered
+AF-40197,South,21,2728,delivered
+AF-40198,South,17,8224,held
+AF-40199,South,15,5533,in transit
+AF-40200,West,5,3232,delivered
+AF-40201,North,6,5682,held
+AF-40202,North,11,3997,in transit
+AF-40203,East,26,3391,delivered
+AF-40204,West,13,6861,held
+AF-40205,South,13,4507,in transit
+AF-40206,North,16,4626,held
+AF-40207,East,5,8327,held
+AF-40208,South,3,4520,delivered
+AF-40209,West,13,7384,in transit
+AF-40210,East,28,437,delivered
+AF-40211,North,14,7834,held
+AF-40212,West,1,1278,in transit
+AF-40213,West,15,4150,delivered
+AF-40214,South,5,2571,held
+AF-40215,North,27,7572,delivered
+AF-40216,North,1,2138,delivered
+AF-40217,North,21,5057,delivered
+AF-40218,East,17,7246,held
+AF-40219,North,4,1232,in transit
+AF-40220,South,13,4354,delivered
+AF-40221,North,1,8886,in transit
+AF-40222,West,9,5263,held
+AF-40223,South,16,8702,delivered
+AF-40224,South,1,6827,held
+AF-40225,East,2,436,delivered
+AF-40226,West,29,6961,delivered
+AF-40227,East,8,7032,in transit
+AF-40228,South,16,638,held
+AF-40229,East,23,6970,in transit
+AF-40230,West,7,190,in transit
+AF-40231,North,7,8201,delivered
+AF-40232,East,25,3257,delivered
+AF-40233,West,8,4422,in transit
+AF-40234,North,20,8202,held
+AF-40235,South,29,3738,in transit
+AF-40236,West,30,1004,held
+AF-40237,South,30,6526,delivered
+AF-40238,South,1,2405,in transit
+AF-40239,North,23,1065,delivered
+AF-40240,West,15,5227,held
+AF-40241,North,3,2793,in transit
+AF-40242,South,6,8678,held
+AF-40243,West,2,5188,held
+AF-40244,West,27,6205,in transit
+AF-40245,West,6,1865,delivered
+AF-40246,North,9,1403,in transit
+AF-40247,West,29,2106,held
+AF-40248,South,13,5923,in transit
+AF-40249,West,3,887,held
+AF-40250,West,7,6186,held
+AF-40251,West,7,5377,in transit
+AF-40252,West,1,6810,delivered
+AF-40253,West,2,6233,delivered
+AF-40254,West,3,1095,in transit
+AF-40255,South,24,1109,held
+AF-40256,East,12,4541,in transit
+AF-40257,North,9,5265,in transit
+AF-40258,East,1,1150,delivered
+AF-40259,South,4,7865,held
+AF-40260,West,25,6412,in transit
+AF-40261,West,27,8165,delivered
+AF-40262,West,6,222,held
+AF-40263,East,27,2559,held
+AF-40264,South,11,5315,in transit
+AF-40265,East,26,1374,held
+AF-40266,South,13,2700,delivered
+AF-40267,West,3,634,in transit
+AF-40268,East,6,7068,delivered
+AF-40269,North,9,1457,delivered
+AF-40270,North,14,8247,held
+AF-40271,West,6,3917,delivered
+AF-40272,West,15,3929,held
+AF-40273,North,25,4895,in transit
+AF-40274,East,19,4465,in transit
+AF-40275,East,24,4345,delivered
+AF-40276,West,8,3123,delivered
+AF-40277,South,5,4689,held
+AF-40278,South,11,1141,in transit
+AF-40279,East,8,8392,held
+AF-40280,South,21,1727,held
+AF-40281,West,2,1756,delivered
+AF-40282,West,29,3866,in transit
+AF-40283,East,2,4891,delivered
+AF-40284,North,2,3185,held
+AF-40285,South,30,1310,in transit
+AF-40286,South,15,4338,held
+AF-40287,North,4,5809,delivered
+AF-40288,North,12,5650,delivered
+AF-40289,North,7,4256,delivered
+AF-40290,South,27,266,in transit
+AF-40291,West,22,6171,delivered
+AF-40292,East,3,3412,delivered
+AF-40293,West,18,8001,delivered
+AF-40294,West,4,6556,held
+AF-40295,South,21,8829,delivered
+AF-40296,South,13,4522,in transit
+AF-40297,East,22,5119,in transit
+AF-40298,North,10,5932,in transit
+AF-40299,West,1,6040,held
+AF-40300,South,13,6715,delivered
+AF-40301,North,14,2645,in transit
+AF-40302,North,27,1562,in transit
+AF-40303,East,15,2743,delivered
+AF-40304,North,2,2414,held
+AF-40305,West,3,6155,held
+AF-40306,South,5,5780,in transit
+AF-40307,South,17,2894,delivered
+AF-40308,North,13,8116,delivered
+AF-40309,East,5,792,in transit
+AF-40310,East,2,6435,delivered
+AF-40311,South,21,3718,held
+AF-40312,West,20,3293,in transit
+AF-40313,South,19,3653,delivered
+AF-40314,West,17,2643,in transit
+AF-40315,East,4,2528,delivered
+AF-40316,South,2,704,held
+AF-40317,East,4,6467,held
+AF-40318,West,18,5097,held
+AF-40319,West,10,4163,in transit
+AF-40320,West,22,6100,in transit
+AF-40321,West,6,462,delivered
+AF-40322,West,15,3934,in transit
+AF-40323,West,27,3022,in transit
+AF-40324,West,4,1179,delivered
+AF-40325,East,14,6065,delivered
+AF-40326,West,17,8438,held
+AF-40327,North,2,2214,delivered
+AF-40328,East,25,8460,delivered
+AF-40329,North,25,8336,in transit
+AF-40330,South,1,1167,held
+AF-40331,North,7,2236,in transit
+AF-40332,East,26,2785,held
+AF-40333,South,3,5829,held
+AF-40334,East,6,5385,held
+AF-40335,East,29,7557,delivered
+AF-40336,East,17,7946,delivered
+AF-40337,East,20,8370,delivered
+AF-40338,East,12,683,delivered
+AF-40339,South,13,2721,held
+AF-40340,East,22,5451,in transit
+AF-40341,South,26,4410,delivered
+AF-40342,North,21,5974,in transit
+AF-40343,North,9,8856,held
+AF-40344,West,24,6166,in transit
+AF-40345,West,12,2475,in transit
+AF-40346,East,25,1413,in transit
+AF-40347,South,6,871,in transit
+AF-40348,East,10,5202,held
+AF-40349,North,24,633,delivered
+AF-40350,South,10,7161,in transit
+AF-40351,East,29,862,delivered
+AF-40352,West,8,826,delivered
+AF-40353,North,1,5895,in transit
+AF-40354,North,17,5931,held
+AF-40355,South,14,5014,held
+AF-40356,South,7,6080,held
+AF-40357,West,6,2287,delivered
+AF-40358,South,23,2526,in transit
+AF-40359,North,3,2450,held
+AF-40360,East,13,4409,delivered
+AF-40361,North,21,5819,held
+AF-40362,West,20,8560,held
+AF-40363,West,8,2784,delivered
+AF-40364,North,2,8788,delivered
+AF-40365,West,6,3973,delivered
+AF-40366,North,30,1798,delivered
+AF-40367,South,5,6849,delivered
+AF-40368,West,27,2941,held
+AF-40369,East,3,4999,held
+AF-40370,North,29,7910,held
+AF-40371,North,13,7234,held
+AF-40372,West,3,7493,delivered
+AF-40373,South,4,4363,delivered
+AF-40374,North,4,5577,held
+AF-40375,East,23,940,in transit
+AF-40376,West,22,8652,in transit
+AF-40377,East,21,3635,delivered
+AF-40378,North,6,4345,delivered
+AF-40379,South,6,5435,delivered
+AF-40380,West,11,3998,in transit
+AF-40381,West,16,8773,held
+AF-40382,North,28,514,in transit
+AF-40383,South,19,5122,delivered
+AF-40384,West,20,1354,held
+AF-40385,South,5,619,delivered
+AF-40386,North,4,2731,in transit
+AF-40387,South,23,550,delivered
+AF-40388,North,5,778,held
+AF-40389,North,24,844,delivered
+AF-40390,East,7,8827,held
+AF-40391,North,29,6368,delivered
+AF-40392,South,7,3408,delivered
+AF-40393,North,2,1513,held
+AF-40394,East,16,1716,delivered
+AF-40395,North,26,3438,in transit
+AF-40396,East,11,7022,in transit
+AF-40397,North,12,4285,in transit
+AF-40398,North,23,6109,in transit
+AF-40399,West,28,4792,held
+AF-40400,North,26,6845,delivered
+AF-40401,West,17,1690,in transit
+AF-40402,West,23,868,held
+AF-40403,South,23,1569,held
+AF-40404,East,6,7224,delivered
+AF-40405,South,10,964,delivered
+AF-40406,East,16,1647,in transit
+AF-40407,South,16,5768,held
+AF-40408,East,19,2683,in transit
+AF-40409,South,23,3873,in transit
+AF-40410,South,4,1405,in transit
+AF-40411,North,21,5431,in transit
+AF-40412,North,13,6545,held
+AF-40413,North,14,492,in transit
+AF-40414,South,10,4392,in transit
+AF-40415,South,13,3906,in transit
+AF-40416,South,18,635,in transit
+AF-40417,East,17,2624,in transit
+AF-40418,East,6,7668,in transit
+AF-40419,East,19,3865,delivered
+AF-40420,East,15,3978,held
+AF-40421,South,9,5019,held
+AF-40422,South,24,2635,delivered
+AF-40423,East,20,8635,in transit
+AF-40424,South,8,5455,delivered
+AF-40425,East,24,1747,delivered
+AF-40426,North,7,6375,delivered
+AF-40427,South,26,5029,held
+AF-40428,East,14,4566,delivered
+AF-40429,North,21,1830,in transit
+AF-40430,South,29,6442,in transit
+AF-40431,North,1,6617,in transit
+AF-40432,South,17,4933,in transit
+AF-40433,North,5,4294,held
+AF-40434,West,1,4049,in transit
+AF-40435,West,28,3824,held
+AF-40436,South,22,3053,held
+AF-40437,North,15,7166,in transit
+AF-40438,East,21,1683,in transit
+AF-40439,South,26,6635,held
+AF-40440,South,9,7019,in transit
+AF-40441,West,1,6786,held
+AF-40442,South,29,5454,delivered
+AF-40443,West,27,8105,delivered
+AF-40444,North,9,8982,delivered
+AF-40445,South,23,3353,held
+AF-40446,East,4,7563,held
+AF-40447,South,23,7874,held
+AF-40448,North,21,6140,held
+AF-40449,East,14,7566,delivered
+AF-40450,South,13,8497,delivered
+AF-40451,East,21,1007,in transit
+AF-40452,East,13,6628,delivered
+AF-40453,North,3,6938,in transit
+AF-40454,East,19,4424,delivered
+AF-40455,South,10,6641,held
+AF-40456,South,26,6501,in transit
+AF-40457,South,6,2198,delivered
+AF-40458,South,16,3782,delivered
+AF-40459,East,22,6851,in transit
+AF-40460,East,25,2130,in transit
+AF-40461,East,26,3855,in transit
+AF-40462,West,22,4234,in transit
+AF-40463,South,16,124,held
+AF-40464,East,12,4093,held
+AF-40465,East,11,7936,in transit
+AF-40466,West,20,1479,held
+AF-40467,East,5,5047,in transit
+AF-40468,North,3,5399,delivered
+AF-40469,East,21,325,held
+AF-40470,North,7,1259,held
+AF-40471,East,9,1743,held
+AF-40472,South,28,3907,delivered
+AF-40473,West,12,2581,delivered
+AF-40474,West,26,8837,delivered
+AF-40475,North,22,4946,delivered
+AF-40476,West,23,3571,held
+AF-40477,North,24,7265,held
+AF-40478,North,18,2020,in transit
+AF-40479,West,8,2362,in transit
+AF-40480,West,18,1037,in transit
+AF-40481,West,29,2446,held
+AF-40482,West,8,8242,delivered
+AF-40483,North,6,5334,in transit
+AF-40484,West,22,4943,in transit
+AF-40485,East,14,6941,held
+AF-40486,North,6,5984,held
+AF-40487,North,1,831,held
+AF-40488,East,26,1619,held
+AF-40489,West,16,2447,delivered
+AF-40490,South,23,6889,held
+AF-40491,South,11,1627,held
+AF-40492,East,11,7854,held
+AF-40493,South,10,7210,in transit
+AF-40494,West,9,943,in transit
+AF-40495,East,12,8169,in transit
+AF-40496,East,17,4531,held
+AF-40497,East,7,8144,delivered
+AF-40498,East,7,5275,held
+AF-40499,East,5,1514,delivered
+AF-40500,West,24,6732,held
+AF-40501,North,13,5001,delivered
+AF-40502,North,2,3191,in transit
+AF-40503,North,26,8285,held
+AF-40504,West,20,2489,held
+AF-40505,North,7,726,held
+AF-40506,West,21,2929,delivered
+AF-40507,South,28,685,in transit
+AF-40508,North,30,299,in transit
+AF-40509,South,26,5148,held
+AF-40510,East,28,5028,delivered
+AF-40511,West,2,5297,delivered
+AF-40512,West,19,974,in transit
+AF-40513,North,27,2027,in transit
+AF-40514,West,15,1181,delivered
+AF-40515,West,20,2624,in transit
+AF-40516,West,18,1751,delivered
+AF-40517,West,7,2566,held
+AF-40518,North,14,158,delivered
+AF-40519,North,28,1524,delivered
+AF-40520,North,5,7818,delivered
+AF-40521,East,24,4049,in transit
+AF-40522,South,30,901,in transit
+AF-40523,South,24,1461,in transit
+AF-40524,West,15,4242,delivered
+AF-40525,North,1,1072,delivered
+AF-40526,North,13,5176,in transit
+AF-40527,South,28,8048,held
+AF-40528,North,11,6102,held
+AF-40529,West,16,2807,delivered
+AF-40530,North,12,2767,held
+AF-40531,West,16,6399,in transit
+AF-40532,East,26,5550,in transit
+AF-40533,East,2,5520,held
+AF-40534,North,27,2555,held
+AF-40535,East,19,7101,delivered
+AF-40536,West,13,6243,held
+AF-40537,South,26,7473,in transit
+AF-40538,North,11,4389,in transit
+AF-40539,West,6,772,in transit
+AF-40540,South,26,2488,in transit
+AF-40541,West,12,8838,delivered
+AF-40542,West,26,6334,delivered
+AF-40543,South,10,1023,held
+AF-40544,West,15,3464,in transit
+AF-40545,North,26,6387,in transit
+AF-40546,North,18,5898,delivered
+AF-40547,South,13,8616,in transit
+AF-40548,East,16,8373,held
+AF-40549,South,7,3564,delivered
+AF-40550,North,6,4828,in transit
+AF-40551,East,13,8554,delivered
+AF-40552,South,2,8161,in transit
+AF-40553,North,12,7672,delivered
+AF-40554,South,11,577,in transit
+AF-40555,East,17,417,delivered
+AF-40556,North,7,8047,held
+AF-40557,South,9,4664,in transit
+AF-40558,North,15,2224,in transit
+AF-40559,North,11,3373,delivered
+AF-40560,West,3,530,delivered
+AF-40561,North,18,6136,held
+AF-40562,West,16,1131,held
+AF-40563,West,30,2044,held
+AF-40564,North,9,5301,held
+AF-40565,South,21,1551,held
+AF-40566,West,6,7425,delivered
+AF-40567,East,8,3712,delivered
+AF-40568,North,9,5847,delivered
+AF-40569,North,27,850,in transit
+AF-40570,West,2,1735,delivered
+AF-40571,East,25,174,delivered
+AF-40572,East,19,7309,held
+AF-40573,North,16,5387,in transit
+AF-40574,East,13,2113,in transit
+AF-40575,West,13,2841,in transit
+AF-40576,South,26,2425,held
+AF-40577,North,15,3276,delivered
+AF-40578,South,30,3693,delivered
+AF-40579,East,29,2369,in transit
+AF-40580,North,30,6389,delivered
+AF-40581,North,15,5646,in transit
+AF-40582,South,16,1974,held
+AF-40583,East,5,5519,delivered
+AF-40584,North,6,7475,held
+AF-40585,South,15,2527,in transit
+AF-40586,West,14,4122,delivered
+AF-40587,North,9,4938,in transit
+AF-40588,South,9,8124,delivered
+AF-40589,East,15,7984,delivered
+AF-40590,South,17,1011,held
+AF-40591,South,18,7902,in transit
+AF-40592,North,9,3383,in transit
+AF-40593,West,9,3990,delivered
+AF-40594,North,13,4821,in transit
+AF-40595,South,2,4889,delivered
+AF-40596,North,15,8399,in transit
+AF-40597,South,15,111,held
+AF-40598,East,6,5979,in transit
+AF-40599,North,30,6780,delivered
+AF-40600,East,19,3040,delivered
+AF-40601,South,17,3855,held
+AF-40602,South,7,1378,delivered
+AF-40603,West,25,4567,delivered
+AF-40604,South,5,3228,held
+AF-40605,East,7,244,delivered
+AF-40606,West,27,987,held
+AF-40607,East,11,4696,held
+AF-40608,West,3,333,in transit
+AF-40609,West,5,4442,delivered
+AF-40610,South,19,6094,delivered
+AF-40611,South,23,6161,held
+AF-40612,North,12,8596,in transit
+AF-40613,North,4,5924,held
+AF-40614,South,27,5338,held
+AF-40615,West,19,1082,in transit
+AF-40616,North,24,8186,in transit
+AF-40617,North,17,8883,delivered
+AF-40618,North,8,1531,delivered
+AF-40619,South,6,1762,in transit
+AF-40620,East,18,572,delivered
+AF-40621,North,30,3276,in transit
+AF-40622,North,27,7681,held
+AF-40623,South,23,7357,delivered
+AF-40624,East,28,1618,held
+AF-40625,South,2,4553,delivered
+AF-40626,West,16,8284,in transit
+AF-40627,North,4,2071,in transit
+AF-40628,South,18,3806,delivered
+AF-40629,South,22,7650,held
+AF-40630,West,6,383,held
+AF-40631,West,23,6969,held
+AF-40632,North,13,931,in transit
+AF-40633,East,13,4018,in transit
+AF-40634,West,27,5333,in transit
+AF-40635,North,11,8556,delivered
+AF-40636,East,8,6996,held
+AF-40637,North,12,1866,held
+AF-40638,South,3,5394,in transit
+AF-40639,South,17,421,delivered
+AF-40640,South,14,6585,in transit
+AF-40641,North,26,739,delivered
+AF-40642,East,30,4559,held
+AF-40643,North,20,1726,in transit
+AF-40644,North,17,303,in transit
+AF-40645,South,2,4790,delivered
+AF-40646,East,12,2815,delivered
+AF-40647,North,20,8497,in transit
+AF-40648,North,15,8826,delivered
+AF-40649,West,4,8462,delivered
+AF-40650,East,30,6740,held
+AF-40651,East,9,4067,held
+AF-40652,North,24,4784,in transit
+AF-40653,South,21,6414,delivered
+AF-40654,East,15,5055,held
+AF-40655,West,16,5167,delivered
+AF-40656,South,11,3710,delivered
+AF-40657,West,19,6575,delivered
+AF-40658,East,6,3988,in transit
+AF-40659,East,16,4502,in transit
+AF-40660,South,10,1012,delivered
+AF-40661,South,18,1174,held
+AF-40662,East,15,1096,held
+AF-40663,West,27,7287,in transit
+AF-40664,North,17,3769,held
+AF-40665,South,14,5601,held
+AF-40666,East,5,3397,held
+AF-40667,East,27,8563,delivered
+AF-40668,West,9,2165,in transit
+AF-40669,North,1,6804,held
+AF-40670,North,16,6592,held
+AF-40671,South,14,4656,held
+AF-40672,North,13,7490,held
+AF-40673,West,10,5857,in transit
+AF-40674,East,13,8699,held
+AF-40675,West,21,5355,delivered
+AF-40676,West,13,7355,in transit
+AF-40677,South,18,5061,delivered
+AF-40678,West,19,6256,held
+AF-40679,South,3,5488,in transit
+AF-40680,South,11,3427,in transit
+AF-40681,North,1,857,in transit
+AF-40682,West,10,8869,in transit
+AF-40683,West,17,8554,held
+AF-40684,West,13,7686,in transit
+AF-40685,North,20,5832,in transit
+AF-40686,North,22,1198,held
+AF-40687,South,4,6789,in transit
+AF-40688,West,21,2606,delivered
+AF-40689,West,16,6660,in transit
+AF-40690,East,23,8765,held
+AF-40691,North,6,6022,in transit
+AF-40692,East,3,5169,held
+AF-40693,South,4,4911,held
+AF-40694,East,27,8417,in transit
+AF-40695,South,17,4830,held
+AF-40696,South,17,3161,in transit
+AF-40697,South,2,1826,in transit
+AF-40698,North,23,6820,delivered
+AF-40699,North,10,144,in transit
+AF-40700,West,27,1693,held
+AF-40701,North,22,563,delivered
+AF-40702,South,16,4438,held
+AF-40703,South,19,3332,in transit
+AF-40704,North,5,2648,held
+AF-40705,North,1,1720,delivered
+AF-40706,South,17,8115,in transit
+AF-40707,West,26,1097,held
+AF-40708,North,22,5369,delivered
+AF-40709,South,12,4592,delivered
+AF-40710,North,9,1709,held
+AF-40711,North,12,3220,in transit
+AF-40712,West,1,975,delivered
+AF-40713,West,19,799,in transit
+AF-40714,North,20,3984,delivered
+AF-40715,South,2,2691,held
+AF-40716,South,11,180,in transit
+AF-40717,East,14,4208,in transit
+AF-40718,North,8,6466,held
+AF-40719,South,14,5145,in transit
+AF-40720,West,1,4067,delivered
+AF-40721,South,6,5951,in transit
+AF-40722,South,1,4842,in transit
+AF-40723,East,4,5568,held
+AF-40724,West,11,6685,held
+AF-40725,North,4,6998,in transit
+AF-40726,South,13,3212,in transit
+AF-40727,East,12,3965,in transit
+AF-40728,North,9,494,in transit
+AF-40729,South,8,2207,delivered
+AF-40730,South,9,2173,held
+AF-40731,West,15,4015,delivered
+AF-40732,East,12,3626,held
+AF-40733,West,13,3488,in transit
+AF-40734,West,17,3429,delivered
+AF-40735,West,22,2225,held
+AF-40736,East,20,7294,held
+AF-40737,East,18,4114,in transit
+AF-40738,South,5,2091,held
+AF-40739,North,18,4510,held
+AF-40740,West,1,2456,in transit
+AF-40741,North,13,1489,held
+AF-40742,South,25,3873,in transit
+AF-40743,South,22,1865,delivered
+AF-40744,East,26,8277,in transit
+AF-40745,South,3,5179,delivered
+AF-40746,South,10,2146,held
+AF-40747,West,10,5911,in transit
+AF-40748,West,25,2245,in transit
+AF-40749,South,1,6086,held
+AF-40750,East,29,6839,delivered
+AF-40751,West,8,6642,in transit
+AF-40752,North,6,4855,delivered
+AF-40753,East,30,3671,held
+AF-40754,North,13,735,held
+AF-40755,South,14,3325,in transit
+AF-40756,South,13,722,held
+AF-40757,East,21,3023,held
+AF-40758,South,19,8237,held
+AF-40759,East,30,7205,held
+AF-40760,East,30,95,delivered
+AF-40761,East,29,783,held
+AF-40762,North,8,1901,delivered
+AF-40763,East,7,5743,held
+AF-40764,North,14,6529,held
+AF-40765,South,9,8719,delivered
+AF-40766,East,14,7330,in transit
+AF-40767,West,17,969,held
+AF-40768,South,14,8466,delivered
+AF-40769,West,25,3181,delivered
+AF-40770,East,6,2761,held
+AF-40771,South,18,4344,delivered
+AF-40772,North,6,5942,in transit
+AF-40773,West,3,3379,held
+AF-40774,East,5,2317,held
+AF-40775,West,22,7989,delivered
+AF-40776,South,1,8524,held
+AF-40777,West,5,5838,held
+AF-40778,East,5,2404,held
+AF-40779,South,11,2012,held
+AF-40780,West,25,2852,held
+AF-40781,South,20,7635,in transit
+AF-40782,South,4,4820,delivered
+AF-40783,East,16,3462,delivered
+AF-40784,North,29,4681,in transit
+AF-40785,South,4,5141,in transit
+AF-40786,North,6,5396,in transit
+AF-40787,West,19,6026,in transit
+AF-40788,South,18,1256,delivered
+AF-40789,North,15,8034,delivered
+AF-40790,East,24,4412,delivered
+AF-40791,West,14,8081,delivered
+AF-40792,East,1,5966,delivered
+AF-40793,East,21,4199,held
+AF-40794,South,3,2351,held
+AF-40795,North,1,6556,delivered
+AF-40796,East,12,3123,held
+AF-40797,South,4,5164,held
+AF-40798,East,13,3103,held
+AF-40799,East,11,3852,in transit
+AF-40800,South,18,6130,in transit
+AF-40801,South,2,755,delivered
+AF-40802,West,29,908,delivered
+AF-40803,West,14,8264,held
+AF-40804,South,10,1394,delivered
+AF-40805,South,6,2345,in transit
+AF-40806,West,3,734,in transit
+AF-40807,West,7,3656,held
+AF-40808,East,1,604,held
+AF-40809,West,5,4720,delivered
+AF-40810,North,17,6981,in transit
+AF-40811,North,15,224,held
+AF-40812,South,29,2774,in transit
+AF-40813,East,1,7340,held
+AF-40814,East,19,3281,in transit
+AF-40815,North,18,5383,held
+AF-40816,West,14,8840,held
+AF-40817,South,13,1414,delivered
+AF-40818,East,20,4946,held
+AF-40819,West,12,7956,held
+AF-40820,South,10,5706,held
+AF-40821,North,28,3174,delivered
+AF-40822,West,23,1476,delivered
+AF-40823,East,18,6901,in transit
+AF-40824,South,19,7311,in transit
+AF-40825,East,4,3803,delivered
+AF-40826,South,18,1919,delivered
+AF-40827,East,21,1635,delivered
+AF-40828,East,23,8096,delivered
+AF-40829,West,8,8947,held
+AF-40830,North,24,8488,held
+AF-40831,North,28,6765,held
+AF-40832,North,26,7281,delivered
+AF-40833,North,21,8520,delivered
+AF-40834,West,27,6501,held
+AF-40835,South,7,7864,delivered
+AF-40836,South,12,1022,in transit
+AF-40837,South,2,6180,delivered
+AF-40838,North,23,3571,in transit
+AF-40839,East,4,2301,in transit
+AF-40840,North,20,3383,held
+AF-40841,North,30,5890,delivered
+AF-40842,East,24,5673,held
+AF-40843,North,27,4268,delivered
+AF-40844,South,12,8487,held
+AF-40845,East,24,8091,delivered
+AF-40846,East,4,5908,held
+AF-40847,East,26,1930,delivered
+AF-40848,South,9,5885,delivered
+AF-40849,West,1,7286,delivered
+AF-40850,North,16,1889,delivered
+AF-40851,East,6,2541,held
+AF-40852,East,28,6319,delivered
+AF-40853,East,18,4482,in transit
+AF-40854,North,1,5689,delivered
+AF-40855,West,17,8009,delivered
+AF-40856,North,3,3066,held
+AF-40857,West,27,7874,delivered
+AF-40858,West,13,3835,held
+AF-40859,North,12,5474,held
+AF-40860,South,10,2225,held
+AF-40861,North,7,2860,in transit
+AF-40862,West,11,7754,in transit
+AF-40863,East,11,178,in transit
+AF-40864,West,11,3792,delivered
+AF-40865,South,15,823,held
+AF-40866,South,24,2433,in transit
+AF-40867,West,9,1120,held
+AF-40868,East,12,8733,held
+AF-40869,South,23,638,held
+AF-40870,North,28,3344,in transit
+AF-40871,North,12,4693,delivered
+AF-40872,South,22,1260,in transit
+AF-40873,East,24,6021,held
+AF-40874,South,12,6731,in transit
+AF-40875,North,23,5604,held
+AF-40876,East,29,7968,held
+AF-40877,East,29,4068,delivered
+AF-40878,East,5,2301,delivered
+AF-40879,North,29,7504,in transit
+AF-40880,West,13,5034,delivered
+AF-40881,North,5,5019,held
+AF-40882,East,9,5658,delivered
+AF-40883,South,19,1391,held
+AF-40884,South,10,5871,in transit
+AF-40885,East,25,7096,held
+AF-40886,North,27,8018,in transit
+AF-40887,South,9,4299,held
+AF-40888,North,25,2776,held
+AF-40889,East,8,408,delivered
+AF-40890,North,13,7418,delivered
+AF-40891,East,28,8303,held
+AF-40892,North,7,4040,held
+AF-40893,North,5,876,delivered
+AF-40894,North,26,5669,held
+AF-40895,South,1,3163,in transit
+AF-40896,North,21,5370,delivered
+AF-40897,South,11,5433,held
+AF-40898,North,21,8047,in transit
+AF-40899,East,6,1021,in transit
