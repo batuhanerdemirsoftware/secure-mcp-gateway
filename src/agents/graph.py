@@ -52,7 +52,7 @@ class Team:
     specialists: dict[str, GatewaySession]
     planner: Planner
     approval_wait_seconds: float = 0.0
-    approval_poll_seconds: float = 4.0
+    approval_poll_seconds: float = 2.0
     printer: Callable[[Event], None] | None = None
 
 

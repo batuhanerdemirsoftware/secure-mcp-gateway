@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><!--FONTS-->
+<style>
+  html, body { margin: 0; width: 1600px; height: 1000px; background: #0b0f2e; font-family: "Switchyard Sans"; }
+  body { display: grid; place-items: center; background-image: linear-gradient(#1a2156 1px, transparent 1px), linear-gradient(90deg, #1a2156 1px, transparent 1px); background-size: 32px 32px; }
+  .win { width: 1480px; border-radius: 12px; background: #070a22; border: 1px solid #2b3577; box-shadow: 0 30px 80px rgba(0,0,0,.5); overflow: hidden; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: #141a46; color: #b4bbec; font: 500 15px "Switchyard Mono"; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #2b3577; }
+  .bar span { margin-left: 12px; }
+  pre { margin: 0; padding: 18px 22px 22px; font: 400 16px/1.75 "Switchyard Mono"; color: #e9ecff; white-space: normal; }
+  .cmd { margin-bottom: 10px; }
+  .pause { display: inline-block; width: 4px; height: 13px; margin: 0 4px 0 2px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; vertical-align: -1px; }
+  .cmd { color: #ffb020; }
+  .l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ok { color: #3ddc97; } .hold { color: #ffb020; } .stop { color: #ff8b97; } .info { color: #b4bbec; }
+</style></head>
+<body><div class="win"><div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span>docker compose run --rm agents</span></div>
+<pre><div class="cmd">$ agents "Handle ticket 1042, check the guidance on invoice corrections, write the Q4 summary report."</div><!--LINES-->
+</pre></div></body></html>

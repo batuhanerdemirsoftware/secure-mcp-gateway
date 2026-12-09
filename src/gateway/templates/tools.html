@@ -11,8 +11,9 @@
 <p>Their last known tools stay listed; calls to them fail until they are back.</p></section>
 {% endif %}
 {% if pins %}
+<section class="panel" aria-label="Pinned tool definitions">
 <div class="table-wrap" tabindex="0" role="region" aria-label="Tool pins">
-<table>
+<table class="pins">
   <caption class="sr-only">Tool definitions and their pins</caption>
   <thead><tr><th scope="col">Tool</th><th scope="col">State</th><th scope="col">Pinned fingerprint</th><th scope="col">Seen now</th><th scope="col">Description</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
   <tbody>
@@ -33,6 +34,7 @@
   </tbody>
 </table>
 </div>
+</section>
 {% else %}
 <p class="empty">No tools discovered yet. The gateway lists every upstream on start and every minute.</p>
 {% endif %}

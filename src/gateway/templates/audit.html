@@ -10,6 +10,7 @@
   {% if chain.ok %}<strong>Chain intact</strong> · {{ chain.checked }} entries verified from the first.
   {% else %}<strong>Chain broken at entry {{ chain.broken_at }}</strong> · entries after it cannot be trusted.{% endif %}
 </section>
+<section class="panel" aria-label="Audit entries">
 <form class="filters" method="get" action="/audit">
   <label for="outcome">Decision</label>
   <select id="outcome" name="outcome">
@@ -21,4 +22,6 @@
   <button class="btn btn-small" type="submit">Filter</button>
 </form>
 {{ events_table(events, "Audit entries") }}
+{% if events | length == 100 %}<p class="more dim">Newest 100 entries. The chain check above covers every entry.</p>{% endif %}
+</section>
 {% endblock %}

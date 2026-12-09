@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--FONTS-->
+<style>
+  html, body { margin: 0; width: 1600px; height: 1000px; overflow: hidden; }
+  body {
+    background: #0b0f2e; color: #e9ecff; font-family: "Switchyard Sans";
+    background-image: linear-gradient(#18205a 1px, transparent 1px), linear-gradient(90deg, #18205a 1px, transparent 1px);
+    background-size: 40px 40px; position: relative;
+  }
+  .tag { position: absolute; left: 88px; top: 78px; font: 600 22px "Switchyard Mono"; color: #ffb020; letter-spacing: .14em; }
+  h1 { position: absolute; left: 84px; top: 112px; margin: 0; font: 700 104px/1 "Switchyard Display"; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: #8d98ff; }
+  .lede { position: absolute; left: 88px; top: 246px; margin: 0; width: 1180px; font: 500 34px/1.3 "Switchyard Sans"; color: #c9cef5; }
+  svg { position: absolute; left: 60px; top: 360px; }
+  .chips { position: absolute; left: 88px; bottom: 64px; display: flex; gap: 14px; }
+  .chips span { font: 600 22px "Switchyard Mono"; padding: 10px 18px; border-radius: 8px; border: 2px solid #2f3a86; background: #141a46; color: #e9ecff; }
+  .chips span b { color: #ffb020; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="tag">MCP · AGENT SECURITY</div>
+<h1>Secure <em>MCP</em> Gateway</h1>
+<p class="lede">One checkpoint between AI agents and their tools: identity, policy, human approval, audit.</p>
+
+<svg width="1480" height="470" viewBox="0 0 1480 470" font-family="Switchyard Mono">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#3ddc97"/></marker>
+  </defs>
+  <!-- agents -->
+  <g font-size="26" font-weight="600">
+    <rect x="28" y="30" width="300" height="70" rx="10" fill="#1a2154" stroke="#2f3a86" stroke-width="2"/><text x="52" y="75" fill="#e9ecff">coordinator</text>
+    <rect x="28" y="140" width="300" height="70" rx="10" fill="#1a2154" stroke="#2f3a86" stroke-width="2"/><text x="52" y="185" fill="#e9ecff">support agent</text>
+    <rect x="28" y="250" width="300" height="70" rx="10" fill="#1a2154" stroke="#2f3a86" stroke-width="2"/><text x="52" y="295" fill="#e9ecff">research agent</text>
+    <rect x="28" y="360" width="300" height="70" rx="10" fill="#1a2154" stroke="#2f3a86" stroke-width="2"/><text x="52" y="405" fill="#e9ecff">reporting agent</text>
+  </g>
+  <!-- routes into the gateway -->
+  <g fill="none" stroke-width="6" stroke-linecap="round">
+    <path d="M328 175 H560" stroke="#3ddc97"/>
+    <path d="M328 285 H560" stroke="#ffb020" stroke-dasharray="14 10"/>
+    <path d="M328 395 H560" stroke="#ff6b7a"/>
+    <path d="M328 65 H560" stroke="#2f3a86" stroke-dasharray="4 10"/>
+  </g>
+  <!-- gateway -->
+  <rect x="560" y="10" width="360" height="440" rx="16" fill="#1b2366" stroke="#8d98ff" stroke-width="3"/>
+  <text x="740" y="62" text-anchor="middle" fill="#8d98ff" font-size="24" font-weight="600" letter-spacing="6">GATEWAY</text>
+  <g font-size="23" fill="#e9ecff">
+    <text x="600" y="120">✓ OAuth 2.1 identity</text>
+    <text x="600" y="168">✓ OPA policy · scopes</text>
+    <text x="600" y="216">✓ pinned tool schemas</text>
+    <rect x="603" y="246" width="4" height="18" fill="#ffb020"/><rect x="611" y="246" width="4" height="18" fill="#ffb020"/><text x="638" y="264">approval for writes</text>
+    <text x="600" y="312">✓ injection tripwire</text>
+    <text x="600" y="360">✓ rate · size limits</text>
+    <text x="600" y="408">✓ hash-chained audit</text>
+  </g>
+  <!-- the stopped route ends at the gateway -->
+  <g stroke="#ff6b7a" stroke-width="7" stroke-linecap="round"><path d="M534 372 l40 46 M574 372 l-40 46"/></g>
+  <!-- out to servers -->
+  <g fill="none" stroke-width="6" stroke-linecap="round">
+    <path d="M920 120 C1000 120 1010 120 1120 120" stroke="#3ddc97" marker-end="url(#a)"/>
+    <path d="M920 230 C1000 230 1010 230 1120 230" stroke="#3ddc97" marker-end="url(#a)"/>
+    <path d="M920 340 C1000 340 1010 340 1120 340" stroke="#ffb020" stroke-dasharray="14 10"/>
+  </g>
+  <g font-size="26" font-weight="600">
+    <rect x="1120" y="85" width="330" height="70" rx="10" fill="#141a46" stroke="#8d98ff" stroke-width="2"/><text x="1144" y="130" fill="#e9ecff">helpdesk · CRM</text>
+    <rect x="1120" y="195" width="330" height="70" rx="10" fill="#141a46" stroke="#8d98ff" stroke-width="2"/><text x="1144" y="240" fill="#e9ecff">knowledge base</text>
+    <rect x="1120" y="305" width="330" height="70" rx="10" fill="#141a46" stroke="#8d98ff" stroke-width="2"/><text x="1144" y="350" fill="#e9ecff">file store</text>
+  </g>
+  <text x="1120" y="430" fill="#8b93cc" font-size="20">tenant-isolated MCP servers</text>
+</svg>
+
+<div class="chips">
+  <span><b>MCP</b> Python SDK</span><span>Keycloak <b>OIDC</b></span><span><b>OPA</b> / Rego</span><span><b>LangGraph</b></span><span><b>OpenTelemetry</b></span><span>PostgreSQL <b>RLS</b></span>
+</div>
+</body>
+</html>

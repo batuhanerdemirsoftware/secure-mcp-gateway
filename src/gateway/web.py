@@ -338,7 +338,7 @@ def create_app(
     async def audit(request: Request, outcome: str | None = None, op: Operator = Depends(operator)) -> HTMLResponse:
         return page(
             request, "audit.html", op,
-            events=gateway.store.recent(200, outcome or None),
+            events=gateway.store.recent(100, outcome or None),
             chain=gateway.store.verify_chain(),
             outcome=outcome or "",
         )  # fmt: skip

@@ -50,7 +50,7 @@ services:
   keycloak:
     image: quay.io/keycloak/keycloak@sha256:b12c63c23040beff917078db3d32acfefae21383dc96362cd4b47dd7a9e3ec43 # 26.8.2
     command: ["start", "--import-realm"]
-    networks: [backend, idp, published]
+    networks: [backend, idp, published, media]
     ports: ["127.0.0.1:8780:8080"]
     environment:
       KC_DB: postgres
@@ -101,7 +101,7 @@ services:
   otel-collector:
     image: otel/opentelemetry-collector-contrib@sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f # 0.166.0
     command: ["--config=/etc/otel/collector.yaml"]
-    networks: [telemetry]
+    networks: [telemetry, agent-telemetry]
     volumes: ["./docker/otel/collector.yaml:/etc/otel/collector.yaml:ro"]
     read_only: true
     security_opt: ["no-new-privileges:true"]
@@ -110,7 +110,7 @@ services:
 
   jaeger:
     image: jaegertracing/jaeger@sha256:3823829974ccfc2485d2e48b165579091f32295022ae80ca49704e2f4834116e
-    networks: [telemetry, published]
+    networks: [telemetry, published, media]
     ports: ["127.0.0.1:16686:16686"]
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
@@ -119,7 +119,7 @@ services:
   gateway:
     <<: *app
     command: ["gateway", "serve", "--port", "8700"]
-    networks: [backend, idp, policy, mcp, telemetry, published]
+    networks: [backend, idp, policy, mcp, agents, telemetry, published, media]
     ports: ["127.0.0.1:8700:8700"]
     environment:
       <<: *otel
@@ -203,7 +203,8 @@ services:
     profiles: [demo]
     restart: "no"
     entrypoint: ["agents"]
-    networks: [idp, mcp, telemetry]
+    # Keycloak and the gateway only (never the MCP servers); egress for the optional Gemini planner
+    networks: [idp, agents, agent-telemetry, llm-egress]
     environment:
       <<: *otel
       AGENTS_GATEWAY_URL: http://gateway:8700/mcp
@@ -251,12 +252,32 @@ services:
       - gateway-keys:/keys:ro
       - ./reports:/out
 
+  # README media (`./scripts/capture_media.sh`): headless Chromium on its own internal network.
+  capture:
+    profiles: [media]
+    build: ./capture
+    image: smg-capture:local
+    networks: [media]
+    environment:
+      APPROVER_PASSWORD: ${APPROVER_PASSWORD:?}
+      VIEWER_PASSWORD: ${VIEWER_PASSWORD:?}
+    volumes:
+      - ./docs/media:/out
+      - ./reports:/transcript:ro
+      - ./src/gateway/static/fonts:/fonts:ro
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
 networks:
   backend: {internal: true}
   idp: {internal: true}
   policy: {internal: true}
-  mcp: {internal: true}
+  mcp: {internal: true} # gateway <-> MCP servers
+  agents: {internal: true} # agents <-> gateway
+  agent-telemetry: {internal: true} # agents -> OTel collector only
+  llm-egress: {} # only the agents, for GEMINI_API_KEY (the offline planner needs no network)
   telemetry: {internal: true}
+  media: {internal: true} # only the capture container, the gateway, Keycloak and Jaeger
   published: {} # carries the 127.0.0.1 ports; Docker cannot publish from internal-only networks
 
 volumes:

@@ -189,11 +189,14 @@ class Gateway:
             approval_state = "none"
             if approval_id:
                 row = self.store.approval(approval_id)
-                if (
-                    row and row["status"] == "approved" and row["agent"] == agent.client_id
-                    and row["tenant"] == agent.tenant and row["tool"] == name and row["args_sha256"] == digest
-                ):  # fmt: skip
+                bound = (
+                    row is not None and row["agent"] == agent.client_id and row["tenant"] == agent.tenant
+                    and row["tool"] == name and row["args_sha256"] == digest
+                )  # fmt: skip
+                if bound and row is not None and row["status"] == "approved":
                     approval_state = "valid"
+                elif bound and row is not None and row["status"] == "pending":
+                    approval_state = "pending"
                 else:
                     approval_state = "invalid"
             tainted_by = self.taint.source(agent.client_id)
@@ -242,7 +245,11 @@ class Gateway:
             agent=agent.client_id, tenant=agent.tenant, tool=name, arguments=args, args_sha256=digest,
             reasons=decision.reasons, ttl_seconds=self.approval_ttl, trace_id=trace_id,
         )  # fmt: skip
-        audit("approval_required", decision.reasons, approval_id=approval_id, presented_approval=approval_state)
+        if approval_state == "pending":
+            # the agent is polling an approval nobody has decided yet: one audit entry per request, not per poll
+            log.info("approval_still_pending", agent=agent.client_id, tool=name, approval_id=approval_id)
+        else:
+            audit("approval_required", decision.reasons, approval_id=approval_id, presented_approval=approval_state)
         return _error(
             f"Waiting for a person: {'; '.join(decision.reasons)}. Approval {approval_id} is pending in the "
             "gateway dashboard; call again with the same arguments and this approval id once it is approved.",

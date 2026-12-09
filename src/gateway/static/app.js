@@ -11,7 +11,7 @@
     const tr = document.createElement("tr");
     tr.dataset.seq = e.seq; tr.className = "fresh";
     tr.append(cell(String(e.seq), "mono dim"), cell(e.at.slice(11, 19), "mono"));
-    const agent = cell(e.agent); agent.className = "mono"; tr.append(agent, cell(e.tool, "mono"));
+    const agent = cell(e.agent); agent.className = "mono"; agent.className = "mono agent"; tr.append(agent, cell(e.tool, "mono"));
     const sig = document.createElement("span"); sig.className = "sig sig-" + (KLASS[e.outcome] || (e.outcome ? "stop" : "hold"));
     const dot = document.createElement("i"); dot.setAttribute("aria-hidden", "true"); sig.append(dot, e.outcome.replaceAll("_", " "));
     const td = document.createElement("td"); td.append(sig); tr.append(td);

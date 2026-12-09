@@ -94,3 +94,38 @@ async def test_requests_without_a_valid_agent_token_are_refused(stack: Any, idp:
             async with asgi_client(app, token) as client:
                 await client.list_tools()
     assert store.events == []
+
+
+async def test_agent_session_lists_calls_and_presents_approvals(
+    stack: Any, idp: FakeIdP, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The agents' GatewaySession against the real gateway endpoint (in process)."""
+    import httpx2
+
+    from agents.client import GatewaySession
+
+    app, store = stack
+    real = httpx2.AsyncClient
+
+    def in_process(**kwargs: Any) -> httpx2.AsyncClient:
+        if "transport" not in kwargs:  # the agent's client; the gateway's upstream clients bring their own
+            kwargs.update(transport=httpx2.ASGITransport(app=app), base_url="http://localhost")
+        return real(**kwargs)
+
+    class Tokens:
+        async def token(self) -> str:
+            return idp.token()
+
+    monkeypatch.setattr("agents.client.httpx2.AsyncClient", in_process)
+    session = GatewaySession("http://localhost/mcp", Tokens())  # type: ignore[arg-type]
+    assert len(await session.list_tools()) == 4
+    read = await session.call("files.read_file", {"path": "reports/a.md"})
+    assert read.outcome == "allowed"
+    assert "Quarterly numbers" in read.text
+    held = await session.call("files.write_file", {"path": "reports/b.md", "content": "x"})
+    assert held.outcome == "approval_required"
+    assert held.approval_id
+    store.decide_approval(held.approval_id, True, "ops.approver")
+    done = await session.call("files.write_file", {"path": "reports/b.md", "content": "x"}, held.approval_id)
+    assert done.outcome == "allowed"
+    assert store.events[-1]["detail"]["approval_id"] == held.approval_id

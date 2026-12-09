@@ -20,7 +20,7 @@
     <tr data-seq="{{ e.seq }}">
       <td class="mono dim">{{ e.seq }}</td>
       <td class="mono">{{ when(e.at) }}</td>
-      <td><span class="mono">{{ e.agent }}</span>{% if e.tenant != "-" %}<small class="dim"> · {{ e.tenant }}</small>{% endif %}</td>
+      <td class="agent"><span class="mono">{{ e.agent }}</span></td>
       <td class="mono">{{ e.tool }}</td>
       <td>{{ outcome(e.outcome) }}</td>
       <td class="why">{{ e.reasons | join("; ") if e.reasons else "" }}{% if e.detail and e.detail.injection_signals %} <span class="tag tag-warn">injection signals: {{ e.detail.injection_signals | join(", ") }}</span>{% endif %}</td>

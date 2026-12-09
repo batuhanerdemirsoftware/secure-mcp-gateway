@@ -93,6 +93,18 @@ jobs:
           grep -q 'helpdesk.get_customer.*approval_required' /tmp/demo.txt
           grep -q 'helpdesk.add_comment.*denied.*not on the allow-list' /tmp/demo.txt
           grep -q 'files.write_file.*approval_required' /tmp/demo.txt
+      - name: Agents reach the gateway but have no network route to the MCP servers or the database
+        run: |
+          docker compose --profile demo run --rm -T --entrypoint python agents -c "
+          import socket
+          socket.create_connection(('gateway', 8700), timeout=3).close()
+          for host, port in (('helpdesk', 8711), ('files', 8713), ('db', 5432)):
+              try:
+                  socket.create_connection((host, port), timeout=3).close()
+              except OSError:
+                  continue
+              raise SystemExit(f'agents can reach {host}:{port}')
+          print('network isolation ok')"
       - name: Attack suite (every attack must fail safely)
         run: |
           mkdir -p reports && chmod a+rwx reports

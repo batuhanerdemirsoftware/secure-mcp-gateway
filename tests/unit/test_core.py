@@ -75,7 +75,7 @@ async def test_extra_and_invalid_arguments_are_refused_before_the_policy(env: An
 
 
 async def test_write_needs_a_bound_single_use_approval(env: Any) -> None:
-    gw, store, _, pool = env
+    gw, store, policy, pool = env
     args = {"path": "reports/x.md", "content": "hi"}
     held = await gw.call(AGENT, "files.write_file", args)
     assert outcome(held) == "approval_required"
@@ -84,9 +84,13 @@ async def test_write_needs_a_bound_single_use_approval(env: Any) -> None:
     again = await gw.call(AGENT, "files.write_file", args)
     assert again.structured_content["gateway"]["approval_id"] == approval_id, "same request, same approval"
 
-    # still pending: presenting the id does not help
+    # still pending: presenting the id does not help, and polling does not flood the audit log
+    audited = len(store.events)
     pending = await gw.call(AGENT, "files.write_file", args, {APPROVAL_META_KEY: approval_id})
     assert outcome(pending) == "approval_required"
+    assert pending.structured_content["gateway"]["approval_id"] == approval_id
+    assert len(store.events) == audited
+    assert policy.inputs[-1]["context"]["approval"] == "pending"
 
     store.decide_approval(approval_id, True, "ops.approver")
     other_args = await gw.call(
