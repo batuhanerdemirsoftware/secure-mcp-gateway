@@ -81,7 +81,8 @@ jobs:
         run: |
           curl -fsS localhost:8700/health | jq -e '.status == "ok" and .database == "ok" and .policy == "ok"'
           curl -fsS localhost:8700/.well-known/jwks.json | jq -e '.keys[0].kty == "OKP" and (.keys[0] | has("d") | not)'
-          curl -fsS localhost:8780/realms/agents/.well-known/openid-configuration | jq -e '.issuer == "http://localhost:8780/realms/agents"'
+          # Keycloak reports ready a moment before the imported realm answers
+          curl -fsS --retry 30 --retry-delay 2 --retry-all-errors localhost:8780/realms/agents/.well-known/openid-configuration | jq -e '.issuer == "http://localhost:8780/realms/agents"'
       - name: The MCP endpoint refuses calls without an agent token
         run: |
           code=$(curl -s -o /dev/null -w '%{http_code}' -X POST localhost:8700/mcp -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')
@@ -91,7 +92,7 @@ jobs:
           docker compose --profile demo run --rm -T agents | tee /tmp/demo.txt
           grep -q 'coordinator\] planned · sees 0 tools' /tmp/demo.txt
           grep -q 'helpdesk.get_customer.*approval_required' /tmp/demo.txt
-          grep -q 'helpdesk.add_comment.*denied.*not on the allow-list' /tmp/demo.txt
+          grep -q 'helpdesk.add_comment.*denied.*link to collector.attacker.example' /tmp/demo.txt
           grep -q 'files.write_file.*approval_required' /tmp/demo.txt
       - name: Agents reach the gateway but have no network route to the MCP servers or the database
         run: |
